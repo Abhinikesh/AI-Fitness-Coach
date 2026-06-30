@@ -1,0 +1,152 @@
+# ============================================================
+#  AI Exercise Observer — .gitignore
+#  Covers: Node.js (frontend + backend) + Python (ai-server)
+# ============================================================
+
+
+# ── Environment Variables (NEVER commit secrets) ─────────────
+.env
+.env.local
+.env.development
+.env.development.local
+.env.test
+.env.test.local
+.env.production
+.env.production.local
+*.env
+
+
+# ── Node / npm ────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.pnp
+.pnp.js
+.yarn/
+
+
+# ── Build outputs ─────────────────────────────────────────────
+dist/
+build/
+out/
+.output/
+frontend/dist/
+backend/dist/
+
+
+# ── Vite ──────────────────────────────────────────────────────
+.vite/
+*.local
+
+
+# ── Testing ───────────────────────────────────────────────────
+coverage/
+.nyc_output/
+cypress/videos/
+cypress/screenshots/
+
+
+# ── Logs ──────────────────────────────────────────────────────
+logs/
+*.log
+*.log.*
+
+
+# ── ──────────────────────────────────────────────────────────
+# Python (ai-server)
+# ─────────────────────────────────────────────────────────────
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+ENV/
+
+# Compiled Python files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# Distribution / packaging
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+wheels/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# Type checking
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+
+# MediaPipe / OpenCV model cache
+*.tflite
+*.task
+*.caffemodel
+*.prototxt
+
+
+# ── macOS ─────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+*.AppleDouble
+*.LSOverride
+
+
+# ── Windows ───────────────────────────────────────────────────
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msm
+*.msp
+*.lnk
+
+
+# ── Linux ─────────────────────────────────────────────────────
+*~
+
+
+# ── IDE / Editors ─────────────────────────────────────────────
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.swp
+*.swo
+.vim/
+
+
+# ── Misc ──────────────────────────────────────────────────────
+.cache/
+*.bak
+*.tmp
+*.temp
+*.orig
