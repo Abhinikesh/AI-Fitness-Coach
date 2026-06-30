@@ -23,20 +23,20 @@ export default function ExercisePanel({ side = 'left', activeExercises = [] }) {
       aria-label={`${side === 'left' ? 'Left' : 'Right'} exercise panel`}
       style={{
         position:         'fixed',
-        top:              76,
-        bottom:           76,
+        top:              72,    // navbar height (64px) + 8px gap
+        bottom:           72,    // status bar height (64px) + 8px gap
         [side]:           12,
         width:            160,
-        zIndex:           40,
+        zIndex:           30,    // below status bar (40) so bar stays on top
         display:          'flex',
         flexDirection:    'column',
         gap:              12,
-        padding:          '8px 6px',
+        padding:          '4px 6px',
         overflowY:        'auto',
         overflowX:        'hidden',
-        // ── Hide scrollbar completely ─────────────────────
-        scrollbarWidth:   'none',       // Firefox
-        msOverflowStyle:  'none',       // IE / Edge legacy
+        // Hide scrollbar completely
+        scrollbarWidth:   'none',
+        msOverflowStyle:  'none',
         pointerEvents:    panelItems.length === 0 ? 'none' : 'auto',
       }}
     >

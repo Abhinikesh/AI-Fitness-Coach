@@ -9,16 +9,18 @@ import Webcam from 'react-webcam'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Camera, CameraOff, Dumbbell, Play, Square } from 'lucide-react'
 
-import Navbar             from '../components/Navbar'
-import ExercisePanel      from '../components/ExercisePanel'
-import ConnectionStatus   from '../components/ConnectionStatus'
-import useExerciseState   from '../hooks/useExerciseState'
-import useWebSocket       from '../hooks/useWebSocket'
-import useFrameCapture    from '../hooks/useFrameCapture'
-import usePoseDrawing     from '../hooks/usePoseDrawing'
-import useAudioCoach      from '../hooks/useAudioCoach'
-import useIdleDetection   from '../hooks/useIdleDetection'
-import { EXERCISE_DATA }  from '../utils/exerciseData'
+import Navbar               from '../components/Navbar'
+import ExercisePanel        from '../components/ExercisePanel'
+import ConnectionStatus     from '../components/ConnectionStatus'
+import RecommendationPanel  from '../components/RecommendationPanel'
+import useExerciseState     from '../hooks/useExerciseState'
+import useWebSocket         from '../hooks/useWebSocket'
+import useFrameCapture      from '../hooks/useFrameCapture'
+import usePoseDrawing       from '../hooks/usePoseDrawing'
+import useAudioCoach        from '../hooks/useAudioCoach'
+import useIdleDetection     from '../hooks/useIdleDetection'
+import useRecommendations   from '../hooks/useRecommendations'
+import { EXERCISE_DATA }    from '../utils/exerciseData'
 
 // ── Webcam video constraints ──────────────────────────────────
 const VIDEO_CONSTRAINTS = {
@@ -298,6 +300,14 @@ export default function Exercise() {
   // ── Idle detection ────────────────────────────────────────
   const { isIdle, resetIdleTimer } = useIdleDetection(isSessionActive, totalReps, 25)
 
+  // ── Recommendation panel ──────────────────────────────────
+  const {
+    showPanel,
+    recommendations,
+    dismissPanel,
+    selectRecommendation,
+  } = useRecommendations(isIdle, activeExercises, isSessionActive)
+
   // ── Refs ──────────────────────────────────────────────────
   const webcamRef       = useRef(null)
   const canvasRef       = useRef(null)
@@ -424,6 +434,18 @@ export default function Exercise() {
       audioCoach.stopAll()
     }
   }, [disconnect]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Recommendation selection ────────────────────────────
+  const handleSelectRecommendation = useCallback((exerciseId) => {
+    selectRecommendation(exerciseId)
+    const exercise = EXERCISE_DATA[exerciseId]
+    if (exercise) {
+      const matched = recommendations.find((r) => r.exercise.id === exerciseId)
+      const reason  = matched?.reason ?? 'A great choice for your session'
+      audioCoach.recommendExercise(exercise.name, reason)
+    }
+    resetIdleTimer()
+  }, [selectRecommendation, recommendations, audioCoach, resetIdleTimer])
 
   // ── Start / Stop handler ──────────────────────────────────
   const handleStartStop = useCallback(() => {
@@ -641,6 +663,14 @@ export default function Exercise() {
           </AnimatePresence>
         </div>
       </main>
+
+      {/* ── Recommendation Panel ─────────────────────────────── */}
+      <RecommendationPanel
+        isVisible={showPanel}
+        recommendations={recommendations}
+        onSelectExercise={handleSelectRecommendation}
+        onDismiss={dismissPanel}
+      />
 
       {/* ── Bottom Status Bar ───────────────────────────────── */}
       <motion.footer
