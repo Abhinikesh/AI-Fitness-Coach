@@ -12,6 +12,7 @@ import { Camera, CameraOff, Dumbbell, Play, Square } from 'lucide-react'
 import Navbar               from '../components/Navbar'
 import ExercisePanel        from '../components/ExercisePanel'
 import ConnectionStatus     from '../components/ConnectionStatus'
+import ModelStatusBadge     from '../components/ModelStatusBadge'
 import RecommendationPanel  from '../components/RecommendationPanel'
 import useExerciseState     from '../hooks/useExerciseState'
 import useWebSocket         from '../hooks/useWebSocket'
@@ -298,6 +299,7 @@ export default function Exercise() {
   const [webcamError,     setWebcamError]     = useState(false)
   const [sessionTime,     setSessionTime]     = useState(0)
   const [formFeedback,    setFormFeedback]    = useState('')
+  const [usingTrainedModel, setUsingTrainedModel] = useState(false)
 
   // ── Idle detection ────────────────────────────────────────
   const { isIdle, resetIdleTimer } = useIdleDetection(isSessionActive, totalReps, 25)
@@ -358,6 +360,9 @@ export default function Exercise() {
       if (data.formFeedback) {
         setFormFeedback(data.formFeedback)
       }
+      
+      // Update trained model usage status
+      setUsingTrainedModel(data.usingTrainedModel || false)
     }
 
     if (data.type === 'session_ended') {
@@ -367,7 +372,7 @@ export default function Exercise() {
     if (data.type === 'error') {
       console.error('[Exercise] AI server error:', data.message)
     }
-  }, [drawPose, addRep, audioCoach, resetIdleTimer])
+  }, [drawPose, addRep, audioCoach, resetIdleTimer, setUsingTrainedModel])
 
   // ── WebSocket hook ────────────────────────────────────────
   const {
@@ -600,6 +605,11 @@ export default function Exercise() {
           {/* ── Connection status ────────────────────────── */}
           <div style={{ position: 'absolute', top: 16, right: 16, zIndex: 20 }}>
             <ConnectionStatus status={connectionStatus} />
+          </div>
+
+          {/* ── Model status badge ──────────────────────── */}
+          <div style={{ position: 'absolute', top: 56, right: 16, zIndex: 20 }}>
+            <ModelStatusBadge isUsingTrainedModel={usingTrainedModel} />
           </div>
 
           {/* ── AI speaking indicator (bottom-left) ─────── */}

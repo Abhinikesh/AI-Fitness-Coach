@@ -8,24 +8,7 @@ import AuthProvider   from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import Login          from './pages/Login'
 import Exercise       from './pages/Exercise'
-
-// Placeholder page — will be replaced in Part 10
-function PlaceholderDashboard() {
-  return (
-    <div className="min-h-screen bg-cream flex flex-col items-center justify-center gap-4">
-      <div
-        className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl"
-        style={{ background: '#E8825A' }}
-      >
-        📊
-      </div>
-      <h1 className="text-2xl font-bold" style={{ color: '#1A1A1A' }}>
-        Dashboard
-      </h1>
-      <p style={{ color: '#888' }}>Coming in Part 10 — you're authenticated! ✅</p>
-    </div>
-  )
-}
+import Dashboard      from './pages/Dashboard'
 
 // ── App root ──────────────────────────────────────────────────
 export default function App() {
@@ -54,7 +37,7 @@ export default function App() {
               path="/dashboard"
               element={
                 <ProtectedRoute>
-                  <PlaceholderDashboard />
+                  <Dashboard />
                 </ProtectedRoute>
               }
             />

@@ -1,0 +1,413 @@
+// frontend/src/pages/Dashboard.jsx
+import React, { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { Activity, TrendingUp, Clock, Award, Dumbbell, ChevronLeft, ChevronRight } from 'lucide-react'
+import toast from 'react-hot-toast'
+
+import Navbar from '../components/Navbar'
+import StatCard from '../components/StatCard'
+import ActivityChart from '../components/ActivityChart'
+import ExerciseBreakdownChart from '../components/ExerciseBreakdownChart'
+import PersonalBestCard from '../components/PersonalBestCard'
+import SessionHistoryItem from '../components/SessionHistoryItem'
+import EmptyState from '../components/EmptyState'
+import PeriodFilter from '../components/PeriodFilter'
+import Spinner from '../components/Spinner'
+
+import {
+  fetchSessionStats,
+  fetchSessionHistory,
+  deleteSessionById
+} from '../utils/sessionApi'
+import { EXERCISE_DATA } from '../utils/exerciseData'
+import api from '../utils/api'
+
+export default function Dashboard() {
+  const navigate = useNavigate()
+
+  // ── States ──────────────────────────────────────────────────
+  const [stats, setStats] = useState(null)
+  const [history, setHistory] = useState([])
+  const [profile, setProfile] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [period, setPeriod] = useState('week')
+  const [expandedSessionId, setExpandedSessionId] = useState(null)
+  const [historyPage, setHistoryPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+
+  // ── Fetch Profile ───────────────────────────────────────────
+  const loadProfile = async () => {
+    try {
+      const res = await api.get('/api/auth/me')
+      if (res.data && res.data.success) {
+        setProfile(res.data.user)
+      }
+    } catch (err) {
+      console.error('Failed to load user profile:', err)
+    }
+  }
+
+  // ── Fetch Stats & History ───────────────────────────────────
+  const loadData = async () => {
+    setLoading(true)
+    try {
+      const [statsRes, historyRes] = await Promise.all([
+        fetchSessionStats(period),
+        fetchSessionHistory(historyPage, 10)
+      ])
+
+      if (statsRes && statsRes.success) {
+        setStats(statsRes.stats)
+      }
+      if (historyRes && historyRes.success) {
+        setHistory(historyRes.sessions)
+        if (historyRes.pagination) {
+          setTotalPages(historyRes.pagination.pages || 1)
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load dashboard data:', err)
+      toast.error('Could not load progress data.')
+    } finally {
+      setLoading(false)
+    }
+  };
+
+  // On mount and period change
+  useEffect(() => {
+    loadProfile()
+    loadData()
+  }, [period]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // On history page change
+  useEffect(() => {
+    const loadHistoryOnly = async () => {
+      try {
+        const historyRes = await fetchSessionHistory(historyPage, 10)
+        if (historyRes && historyRes.success) {
+          setHistory(historyRes.sessions)
+          if (historyRes.pagination) {
+            setTotalPages(historyRes.pagination.pages || 1)
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load history page:', err)
+      }
+    }
+    loadHistoryOnly()
+  }, [historyPage])
+
+  // ── Handlers ────────────────────────────────────────────────
+  const handleDeleteSession = async (sessionId) => {
+    if (!window.confirm('Are you sure you want to delete this workout session?')) {
+      return
+    }
+
+    try {
+      await deleteSessionById(sessionId)
+      toast.success('Session deleted successfully')
+      
+      // Reset expanded session if it was deleted
+      if (expandedSessionId === sessionId) {
+        setExpandedSessionId(null)
+      }
+
+      // Check if page needs to adjust
+      if (history.length === 1 && historyPage > 1) {
+        setHistoryPage(prev => prev - 1)
+      }
+
+      // Refetch everything
+      await Promise.all([
+        loadProfile(),
+        loadData()
+      ])
+    } catch (err) {
+      console.error('Failed to delete session:', err)
+      toast.error('Could not delete session.')
+    }
+  }
+
+  const handleExpandSession = (sessionId) => {
+    setExpandedSessionId(expandedSessionId === sessionId ? null : sessionId)
+  }
+
+  // ── Render Helpers ──────────────────────────────────────────
+  if (loading && !stats) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          background: '#FFF8F0',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Spinner text="Loading your progress..." />
+      </div>
+    )
+  }
+
+  // Check if user has zero sessions
+  const hasNoSessions = !stats || stats.totalSessions === 0
+
+  // Filter personal bests from profile
+  const personalBests = profile?.personalBests || {}
+  const activeBests = Object.entries(personalBests).filter(([_, reps]) => reps > 0)
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.4 }}
+      style={{
+        minHeight: '100vh',
+        background: '#FFF8F0',
+        display: 'flex',
+        flexDirection: 'column',
+        fontFamily: 'Inter, sans-serif',
+      }}
+    >
+      <Navbar isSessionActive={false} />
+
+      <main style={{ flex: 1, padding: 24, maxWidth: 1100, width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
+        
+        {/* Header Block */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 16,
+            marginBottom: 32,
+          }}
+        >
+          <div>
+            <h1 style={{ fontSize: 28, fontWeight: 800, color: '#1A1A1A', margin: 0 }}>
+              Your Progress
+            </h1>
+            <p style={{ fontSize: 14, color: '#888888', margin: '4px 0 0 0' }}>
+              Track your fitness journey over time
+            </p>
+          </div>
+          
+          {!hasNoSessions && (
+            <PeriodFilter selected={period} onChange={setPeriod} />
+          )}
+        </div>
+
+        {hasNoSessions ? (
+          <div
+            style={{
+              background: 'white',
+              borderRadius: 24,
+              padding: '60px 24px',
+              boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
+              textAlign: 'center',
+              maxWidth: 500,
+              margin: '40px auto 0 auto',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 20,
+            }}
+          >
+            <EmptyState
+              icon={Activity}
+              title="No sessions yet"
+              description="Complete your first workout session to see your progress here."
+            />
+            <button
+              onClick={() => navigate('/exercise')}
+              style={{
+                background: '#E8825A',
+                color: 'white',
+                border: 'none',
+                padding: '12px 32px',
+                borderRadius: 9999,
+                fontSize: 15,
+                fontWeight: 600,
+                cursor: 'pointer',
+                boxShadow: '0 4px 16px rgba(232, 130, 90, 0.25)',
+                transition: 'transform 0.2s, background 0.2s',
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.background = '#d46e47')}
+              onMouseLeave={(e) => (e.currentTarget.style.background = '#E8825A')}
+            >
+              Start Training
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Stats Summary Grid */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                gap: 20,
+                marginBottom: 32,
+              }}
+            >
+              <StatCard
+                label="Total Sessions"
+                value={stats.totalSessions}
+                icon={Activity}
+                delay={0}
+              />
+              <StatCard
+                label="Total Reps"
+                value={stats.totalReps}
+                icon={TrendingUp}
+                delay={0.08}
+              />
+              <StatCard
+                label="Total Time"
+                value={stats.totalMinutes}
+                suffix="min"
+                icon={Clock}
+                delay={0.16}
+              />
+              <StatCard
+                label="Best Exercise"
+                value={EXERCISE_DATA[stats.mostPerformedExercise]?.name || '—'}
+                icon={Award}
+                delay={0.24}
+              />
+            </div>
+
+            {/* Charts Row */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                gap: 20,
+                marginBottom: 32,
+              }}
+            >
+              <ActivityChart data={stats.dailyActivity} />
+              <ExerciseBreakdownChart exerciseBreakdown={stats.exerciseBreakdown} />
+            </div>
+
+            {/* Personal Bests Grid */}
+            <div style={{ marginBottom: 40 }}>
+              <h2 style={{ fontSize: 18, fontWeight: 700, color: '#1A1A1A', marginBottom: 16, marginTop: 0 }}>
+                Personal Bests
+              </h2>
+              {activeBests.length > 0 ? (
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+                    gap: 12,
+                  }}
+                >
+                  {activeBests.map(([exerciseId, count]) => (
+                    <PersonalBestCard
+                      key={exerciseId}
+                      exerciseId={exerciseId}
+                      repCount={count}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div style={{ background: 'white', borderRadius: 16, border: '1px solid #F0E8DC', padding: 20 }}>
+                  <EmptyState
+                    icon={Dumbbell}
+                    title="No personal bests yet"
+                    description="Complete exercises in your sessions to set personal bests."
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Recent Sessions */}
+            <div style={{ marginBottom: 40 }}>
+              <h2 style={{ fontSize: 18, fontWeight: 700, color: '#1A1A1A', marginBottom: 16, marginTop: 0 }}>
+                Recent Sessions
+              </h2>
+              {history.length > 0 ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {history.map((session) => (
+                    <SessionHistoryItem
+                      key={session.id || session._id}
+                      session={session}
+                      isExpanded={expandedSessionId === (session.id || session._id)}
+                      onExpand={() => handleExpandSession(session.id || session._id)}
+                      onDelete={() => handleDeleteSession(session.id || session._id)}
+                    />
+                  ))}
+
+                  {/* Pagination Controls */}
+                  {totalPages > 1 && (
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 16,
+                        marginTop: 16,
+                      }}
+                    >
+                      <button
+                        disabled={historyPage === 1}
+                        onClick={() => setHistoryPage(prev => Math.max(1, prev - 1))}
+                        style={{
+                          background: 'white',
+                          border: '1px solid #F0E8DC',
+                          borderRadius: '50%',
+                          width: 36,
+                          height: 36,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: historyPage === 1 ? 'default' : 'pointer',
+                          opacity: historyPage === 1 ? 0.4 : 1,
+                          color: '#555',
+                        }}
+                      >
+                        <ChevronLeft size={18} />
+                      </button>
+                      <span style={{ fontSize: 13, color: '#555', fontWeight: 600 }}>
+                        Page {historyPage} of {totalPages}
+                      </span>
+                      <button
+                        disabled={historyPage === totalPages}
+                        onClick={() => setHistoryPage(prev => Math.min(totalPages, prev + 1))}
+                        style={{
+                          background: 'white',
+                          border: '1px solid #F0E8DC',
+                          borderRadius: '50%',
+                          width: 36,
+                          height: 36,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: historyPage === totalPages ? 'default' : 'pointer',
+                          opacity: historyPage === totalPages ? 0.4 : 1,
+                          color: '#555',
+                        }}
+                      >
+                        <ChevronRight size={18} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div style={{ background: 'white', borderRadius: 16, border: '1px solid #F0E8DC', padding: 20 }}>
+                  <EmptyState
+                    icon={Activity}
+                    title="No sessions history"
+                    description="Workout sessions you save will appear here."
+                  />
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </main>
+    </motion.div>
+  )
+}

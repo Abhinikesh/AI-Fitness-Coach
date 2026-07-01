@@ -7,3 +7,5 @@ numpy==1.26.4
 python-dotenv==1.0.1
 python-multipart==0.0.9
 Pillow==11.2.1
+
+# Optional: install tensorflow or scikit-learn when you have a trained model ready

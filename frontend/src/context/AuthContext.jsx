@@ -50,12 +50,22 @@ export default function AuthProvider({ children }) {
     navigate('/', { replace: true })
   }, [navigate])
 
+  // ── updateUser: update context state + localStorage ────────
+  const updateUser = useCallback((newUserData) => {
+    setUser((prev) => {
+      const updated = prev ? { ...prev, ...newUserData } : newUserData
+      localStorage.setItem('user', JSON.stringify(updated))
+      return updated
+    })
+  }, [])
+
   const value = {
     user,
     token,
     loading,
     login,
     logout,
+    updateUser,
     isAuthenticated: token !== null,
   }
 
