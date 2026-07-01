@@ -101,4 +101,27 @@ const userSchema = new mongoose.Schema(
   }
 )
 
+// ── Instance method: update lifetime stats after a session ────
+userSchema.methods.updateStatsAfterSession = async function (sessionData) {
+  this.totalSessions += 1
+  this.totalReps     += sessionData.totalReps
+  this.totalMinutes  += Math.round(sessionData.duration / 60)
+
+  // Update personal bests for each exercise
+  if (Array.isArray(sessionData.exercises)) {
+    for (const exercise of sessionData.exercises) {
+      const current = this.personalBests[exercise.exerciseId] || 0
+      if (exercise.reps > current) {
+        this.personalBests[exercise.exerciseId] = exercise.reps
+      }
+    }
+    // Required: Mongoose won't detect changes in Mixed/Object fields without this
+    this.markModified('personalBests')
+  }
+
+  this.lastLogin = new Date()
+  return this.save()
+}
+
 module.exports = mongoose.model('User', userSchema)
+

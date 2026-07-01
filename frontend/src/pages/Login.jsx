@@ -207,14 +207,43 @@ export default function Login() {
           animate="visible"
           variants={{ visible: { transition: { staggerChildren: 0.12 } } }}
         >
+          {/* Argus wordmark above heading */}
+          <motion.div variants={fadeUp}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+              <div style={{
+                width: 40, height: 40, borderRadius: 12,
+                background: 'linear-gradient(135deg, #E8825A 0%, #D4652A 100%)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                boxShadow: '0 4px 16px rgba(232,130,90,0.35)',
+              }}>
+                <svg width="22" height="22" viewBox="0 0 20 20" fill="none">
+                  <ellipse cx="10" cy="10" rx="8" ry="5.5" stroke="white" strokeWidth="1.6" fill="none"/>
+                  <circle cx="10" cy="10" r="2.8" fill="white"/>
+                  <circle cx="10" cy="10" r="1.2" fill="rgba(232,130,90,0.9)"/>
+                </svg>
+              </div>
+              <span style={{
+                fontFamily: '"Outfit", "Inter", sans-serif',
+                fontWeight: 800, fontSize: 28,
+                letterSpacing: '-0.03em', color: '#1A1A1A',
+              }}>
+                <span style={{
+                  background: 'linear-gradient(135deg, #E8825A, #D4652A)',
+                  WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                }}>A</span>rgus
+              </span>
+            </div>
+          </motion.div>
+
           {/* Heading */}
           <motion.div variants={fadeUp} className="space-y-3">
             <h1
               className="leading-tight font-extrabold"
               style={{
-                fontSize:  'clamp(36px, 5vw, 56px)',
-                color:     '#1A1A1A',
-                fontFamily: 'Inter, sans-serif',
+                fontSize:   'clamp(34px, 5vw, 54px)',
+                color:      '#1A1A1A',
+                fontFamily: '"Outfit", "Inter", sans-serif',
               }}
             >
               Train Smarter.<br />
@@ -224,8 +253,8 @@ export default function Login() {
               className="max-w-lg leading-relaxed"
               style={{ color: '#555555', fontSize: '18px' }}
             >
-              Your AI-powered personal trainer counts every rep, coaches your form,
-              and tracks your progress — all in real time.
+              Argus counts every rep, corrects your form with voice coaching,
+              and tracks your progress — all in real time using your webcam.
             </p>
           </motion.div>
 
@@ -278,9 +307,13 @@ export default function Login() {
               </p>
               <h2
                 className="font-bold"
-                style={{ fontSize: '32px', color: '#1A1A1A' }}
+                style={{
+                  fontSize: '28px', color: '#1A1A1A',
+                  fontFamily: '"Outfit", "Inter", sans-serif',
+                  letterSpacing: '-0.02em',
+                }}
               >
-                Welcome
+                Welcome to Argus
               </h2>
               <p style={{ color: '#888', fontSize: '15px' }}>
                 Sign in to start your fitness journey

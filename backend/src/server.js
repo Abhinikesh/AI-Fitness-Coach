@@ -1,5 +1,5 @@
 // ============================================================
-//  AI Exercise Observer — Express Server
+//  Argus — Express API Server
 // ============================================================
 'use strict'
 
@@ -56,19 +56,18 @@ app.use(limiter)
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status:  'ok',
-    message: 'AI Exercise Observer API running',
+    message: 'Argus API running',
     env:     process.env.NODE_ENV,
     uptime:  process.uptime(),
   })
 })
 
 // ── API routes ───────────────────────────────────────────────
-const authRoutes = require('./routes/authRoutes')
-app.use('/api/auth', authRoutes)
+const authRoutes    = require('./routes/authRoutes')
+const sessionRoutes = require('./routes/sessionRoutes')
 
-// Future routes (to be added in later parts):
-// const sessionRoutes = require('./routes/sessions')
-// app.use('/api/sessions', sessionRoutes)
+app.use('/api/auth',     authRoutes)
+app.use('/api/sessions', sessionRoutes)
 
 // ── 404 handler ──────────────────────────────────────────────
 app.use((req, res) => {
@@ -94,7 +93,7 @@ const startServer = async () => {
     console.log('✅  MongoDB connected successfully')
 
     app.listen(PORT, () => {
-      console.log(`🚀  AI Exercise Observer API running on http://localhost:${PORT}`)
+      console.log(`🚀  Argus API running on http://localhost:${PORT}`)
       console.log(`🌍  Environment : ${process.env.NODE_ENV}`)
       console.log(`🔗  Frontend URL: ${process.env.FRONTEND_URL}`)
     })

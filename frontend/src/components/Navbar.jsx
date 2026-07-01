@@ -71,21 +71,60 @@ export default function Navbar({
         fontFamily:     'Inter, sans-serif',
       }}
     >
-      {/* ── LEFT: Logo + App name ─────────────────────────────── */}
+      {/* ── LEFT: Argus brand wordmark ─────────────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <Dumbbell size={28} color="#E8825A" strokeWidth={2.2} aria-hidden="true" />
-        <span
-          style={{
-            fontWeight:    700,
-            fontSize:      20,
+        {/* Argus icon mark — minimal eye / target motif */}
+        <div style={{
+          width:          36,
+          height:         36,
+          borderRadius:   10,
+          background:     'linear-gradient(135deg, #E8825A 0%, #D4652A 100%)',
+          display:        'flex',
+          alignItems:     'center',
+          justifyContent: 'center',
+          flexShrink:     0,
+          boxShadow:      '0 2px 8px rgba(232,130,90,0.35)',
+        }}>
+          {/* Eye / lens SVG */}
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <ellipse cx="10" cy="10" rx="8" ry="5.5" stroke="white" strokeWidth="1.6" fill="none"/>
+            <circle  cx="10" cy="10" r="2.8"          fill="white" />
+            <circle  cx="10" cy="10" r="1.2"          fill="rgba(232,130,90,0.9)" />
+          </svg>
+        </div>
+
+        {/* Wordmark */}
+        <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
+          <span style={{
+            fontFamily:    '"Outfit", "Inter", sans-serif',
+            fontWeight:    800,
+            fontSize:      22,
+            letterSpacing: '-0.03em',
             color:         '#1A1A1A',
-            letterSpacing: '-0.02em',
             whiteSpace:    'nowrap',
-          }}
-        >
-          AI Exercise Observer
-        </span>
+          }}>
+            {/* Accent "A" */}
+            <span style={{
+              background:          'linear-gradient(135deg, #E8825A, #D4652A)',
+              WebkitBackgroundClip:'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip:      'text',
+            }}>A</span>rgus
+          </span>
+          <span style={{
+            fontSize:      9,
+            fontWeight:    600,
+            letterSpacing: '0.14em',
+            color:         '#BBBBBB',
+            textTransform: 'uppercase',
+            marginTop:     1,
+            fontFamily:    'Inter, sans-serif',
+          }}>
+            AI Fitness Coach
+          </span>
+        </div>
       </div>
+
 
       {/* ── CENTER: Session status pill ───────────────────────── */}
       <div

@@ -1,6 +1,6 @@
-# 🏋️ AI Exercise Observer
+# Argus — AI Fitness Coach
 
-> A world-class, full-stack AI-powered web application that uses your webcam and real-time pose detection to count exercise reps, coach you with voice feedback, and track your fitness history.
+> A world-class, full-stack AI-powered fitness coaching app that uses your webcam and real-time pose detection to count exercise reps, coach you with voice feedback, and track your fitness history.
 
 ---
 
@@ -150,4 +150,4 @@ Runs on **http://localhost:8000** (WebSocket: **ws://localhost:8000/ws**)
 
 ## 📄 License
 
-MIT © AI Exercise Observer
+MIT © Argus

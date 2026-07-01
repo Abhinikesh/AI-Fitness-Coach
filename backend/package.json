@@ -1,7 +1,7 @@
 {
-  "name": "ai-exercise-observer-backend",
+  "name": "argus-backend",
   "version": "1.0.0",
-  "description": "Node.js + Express backend for AI Exercise Observer",
+  "description": "Argus — Node.js + Express API server",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

@@ -21,6 +21,8 @@ import useAudioCoach        from '../hooks/useAudioCoach'
 import useIdleDetection     from '../hooks/useIdleDetection'
 import useRecommendations   from '../hooks/useRecommendations'
 import { EXERCISE_DATA }    from '../utils/exerciseData'
+import { saveSession }      from '../utils/sessionApi'
+import toast                from 'react-hot-toast'
 
 // ── Webcam video constraints ──────────────────────────────────
 const VIDEO_CONSTRAINTS = {
@@ -190,7 +192,7 @@ function ErrorOverlay({ onRetry }) {
           Camera Access Needed
         </h2>
         <p style={{ color: '#888888', fontSize: 15, marginTop: 10, maxWidth: 340, textAlign: 'center', lineHeight: 1.6, fontFamily: 'Inter, sans-serif' }}>
-          Please allow camera access in your browser settings to use AI Exercise Observer
+        Please allow camera access in your browser settings to use Argus
         </p>
       </div>
       <motion.button
@@ -307,6 +309,9 @@ export default function Exercise() {
     dismissPanel,
     selectRecommendation,
   } = useRecommendations(isIdle, activeExercises, isSessionActive)
+
+  // ── Session start time ref (set when starting, read when stopping) ─
+  const sessionStartTimeRef = useRef(null)
 
   // ── Refs ──────────────────────────────────────────────────
   const webcamRef       = useRef(null)
@@ -453,6 +458,7 @@ export default function Exercise() {
 
     if (!isSessionActive) {
       // ── START ────────────────────────────────────────────
+      sessionStartTimeRef.current = new Date().toISOString()   // record wall-clock start
       connect()
       setIsSessionActive(true)
       setFormFeedback('')
@@ -466,6 +472,30 @@ export default function Exercise() {
       audioCoach.stopAll()
       setIsSessionActive(false)
       setFormFeedback('')
+
+      // ── Persist session to backend (non-blocking) ────────
+      if (totalReps > 0 && activeExercises.length > 0) {
+        const sessionPayload = {
+          startTime: sessionStartTimeRef.current
+            ?? new Date(Date.now() - sessionTime * 1000).toISOString(),
+          endTime:   new Date().toISOString(),
+          exercises: activeExercises
+            .filter((e) => e.reps > 0)
+            .map((e) => ({ exerciseId: e.exerciseId, reps: e.reps })),
+        }
+
+        // Fire-and-forget — UI resets immediately, save happens in background
+        const toastId = toast.loading('Saving session...')
+        saveSession(sessionPayload)
+          .then(() => {
+            toast.success('Session saved! Check your dashboard for progress.', { id: toastId })
+          })
+          .catch((err) => {
+            console.error('Session save failed:', err)
+            toast.error('Great workout! Session could not be saved right now.', { id: toastId })
+          })
+      }
+
       resetSession()
       serverRepCounts.current = {}
     }
@@ -473,7 +503,9 @@ export default function Exercise() {
     webcamError, isSessionActive, connect, disconnect,
     sendStop, clearCanvas, resetSession,
     audioCoach, totalReps, exerciseCount, sessionTime,
+    activeExercises,
   ])
+
 
   const handleWebcamLoad  = useCallback(() => { setWebcamReady(true);  setWebcamError(false) }, [])
   const handleWebcamError = useCallback(() => { setWebcamError(true);  setWebcamReady(false); setIsSessionActive(false) }, [])
@@ -532,15 +564,36 @@ export default function Exercise() {
               gap:           8,
               background:    'white',
               borderRadius:  9999,
-              padding:       '8px 20px',
+              padding:       '6px 16px 6px 10px',
               boxShadow:     '0 2px 16px rgba(0,0,0,0.10)',
               whiteSpace:    'nowrap',
               pointerEvents: 'none',
             }}
           >
-            <Dumbbell size={16} color="#E8825A" strokeWidth={2.2} />
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#1A1A1A', letterSpacing: '-0.01em' }}>
-              AI Exercise Observer
+            {/* Mini eye icon */}
+            <div style={{
+              width:          22,
+              height:         22,
+              borderRadius:   6,
+              background:     'linear-gradient(135deg, #E8825A, #D4652A)',
+              display:        'flex',
+              alignItems:     'center',
+              justifyContent: 'center',
+              flexShrink:     0,
+            }}>
+              <svg width="13" height="13" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <ellipse cx="10" cy="10" rx="8" ry="5.5" stroke="white" strokeWidth="1.8" fill="none"/>
+                <circle  cx="10" cy="10" r="2.6" fill="white" />
+              </svg>
+            </div>
+            <span style={{
+              fontSize:      13,
+              fontWeight:    700,
+              color:         '#1A1A1A',
+              letterSpacing: '-0.01em',
+              fontFamily:    '"Outfit", "Inter", sans-serif',
+            }}>
+              Argus
             </span>
           </div>
 

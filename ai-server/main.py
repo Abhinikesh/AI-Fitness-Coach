@@ -1,6 +1,6 @@
 # ai-server/main.py
 # ============================================================
-#  AI Exercise Observer — FastAPI + WebSocket AI Server
+#  Argus — FastAPI + WebSocket AI Server
 # ============================================================
 
 import asyncio
@@ -28,7 +28,7 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 
 # ── FastAPI app ───────────────────────────────────────────────
 app = FastAPI(
-    title       = "AI Exercise Observer",
+    title       = "Argus AI Server",
     description = "Real-time pose detection and exercise counting via WebSocket.",
     version     = "1.0.0",
 )
@@ -105,7 +105,7 @@ manager = ConnectionManager()
 async def health_check():
     return {
         "status":  "ok",
-        "message": "AI Exercise Observer AI Server",
+        "message": "Argus AI Server",
         "version": "1.0.0",
     }
 
