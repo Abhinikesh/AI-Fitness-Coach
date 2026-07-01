@@ -20,6 +20,10 @@ LEFT_ANKLE = 27
 RIGHT_ANKLE = 28
 
 class ExerciseCounter:
+    # ── Anti-false-positive constants ─────────────────────────
+    MOVEMENT_THRESHOLD = 0.02   # minimum avg landmark movement across last 10 frames
+    MIN_REP_DURATION   = 0.8    # minimum seconds a full rep must take
+
     def __init__(self, detector):
         self.detector = detector
         self.model_loader = ModelLoader()
@@ -27,7 +31,8 @@ class ExerciseCounter:
         self.current_exercise = None
         self.stage = None
         self.last_rep_time = time.time()
-        self.frame_buffer = []
+        self.stage_change_time = time.time()  # tracks when stage last changed to 'down'
+        self.frame_buffer = []        # last 10 frames of landmarks for movement detection
         self.confidence_history = []  # last 10 confidence scores for smoothing
         self.hinted_exercise = None
 
@@ -42,7 +47,7 @@ class ExerciseCounter:
             return self._empty_result()
 
         self.frame_buffer.append(landmarks)
-        if len(self.frame_buffer) > 30:
+        if len(self.frame_buffer) > 10:   # keep last 10 frames only
             self.frame_buffer.pop(0)
 
         angles = extract_angle_features(landmarks, self.detector)
@@ -75,7 +80,34 @@ class ExerciseCounter:
                 self.stage = None
                 self.current_exercise = detected_exercise
 
-            reps, is_correct, feedback = self.count_reps(landmarks, detected_exercise, angles)
+            # ── Movement threshold guard ───────────────────────
+            # Only count reps if the person is actually moving.
+            # Compare key-landmark positions between the oldest and
+            # newest frame in the buffer to get average displacement.
+            if len(self.frame_buffer) >= 2:
+                key_indices = [11, 12, 23, 24, 25, 26, 15, 16]  # shoulders, hips, knees, wrists
+                old_frame = self.frame_buffer[0]
+                new_frame = self.frame_buffer[-1]
+                total_movement = 0.0
+                count = 0
+                for idx in key_indices:
+                    try:
+                        dx = new_frame[idx]["x"] - old_frame[idx]["x"]
+                        dy = new_frame[idx]["y"] - old_frame[idx]["y"]
+                        total_movement += (dx**2 + dy**2) ** 0.5
+                        count += 1
+                    except (IndexError, KeyError):
+                        pass
+                avg_movement = total_movement / count if count > 0 else 0.0
+            else:
+                avg_movement = 1.0  # not enough frames yet — allow counting
+
+            if avg_movement < self.MOVEMENT_THRESHOLD:
+                # Person is essentially still — return current counts without incrementing
+                reps = self.rep_counts.get(self.current_exercise, 0)
+                reps, is_correct, feedback = reps, True, "Move into position"
+            else:
+                reps, is_correct, feedback = self.count_reps(landmarks, detected_exercise, angles)
         else:
             reps, is_correct, feedback = 0, False, "No exercise detected"
 
@@ -157,14 +189,22 @@ class ExerciseCounter:
     def _count_squats(self, landmarks, angles):
         exercise = "squats"
         angle = angles.get("left_knee", 180.0)
+        now = time.time()
 
         if angle < 100 and self.stage != "down":
             self.stage = "down"
+            self.stage_change_time = now  # record when we went down
 
         if angle > 160 and self.stage == "down":
-            self.stage = "up"
-            self.rep_counts[exercise] += 1
-            return self.rep_counts[exercise], True, "Good squat! Keep going"
+            rep_duration = now - self.stage_change_time
+            if rep_duration >= self.MIN_REP_DURATION:
+                self.stage = "up"
+                self.last_rep_time = now
+                self.rep_counts[exercise] += 1
+                return self.rep_counts[exercise], True, "Good squat! Keep going"
+            else:
+                # Too fast — reject rep silently, stay in down stage
+                return self.rep_counts[exercise], True, "Slower — full range of motion"
 
         if self.stage == "down":
             feedback = "Good depth!" if angle <= 90 else "Go a bit lower"
@@ -176,14 +216,22 @@ class ExerciseCounter:
     def _count_pushups(self, landmarks, angles):
         exercise = "pushups"
         angle = angles.get("left_elbow", 180.0)
+        now = time.time()
 
         if angle < 90 and self.stage != "down":
             self.stage = "down"
+            self.stage_change_time = now  # record when we went down
 
         if angle > 160 and self.stage == "down":
-            self.stage = "up"
-            self.rep_counts[exercise] += 1
-            return self.rep_counts[exercise], True, "Great push-up!"
+            rep_duration = now - self.stage_change_time
+            if rep_duration >= self.MIN_REP_DURATION:
+                self.stage = "up"
+                self.last_rep_time = now
+                self.rep_counts[exercise] += 1
+                return self.rep_counts[exercise], True, "Great push-up!"
+            else:
+                # Too fast — reject rep silently
+                return self.rep_counts[exercise], True, "Slower — control the movement"
 
         if self.stage == "down":
             feedback = "Push up!"
@@ -194,7 +242,7 @@ class ExerciseCounter:
 
     def _count_time_based(self, exercise):
         now = time.time()
-        if now - self.last_rep_time > 1.5:
+        if now - self.last_rep_time > 3.0:   # raised from 1.5s to 3.0s to cut false positives
             self.rep_counts[exercise] += 1
             self.last_rep_time = now
             return self.rep_counts[exercise], True, "Keep it up!"
@@ -212,3 +260,4 @@ class ExerciseCounter:
         self.confidence_history = []
         self.hinted_exercise = None
         self.last_rep_time = time.time()
+        self.stage_change_time = time.time()

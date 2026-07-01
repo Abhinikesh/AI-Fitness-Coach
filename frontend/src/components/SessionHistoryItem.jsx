@@ -79,9 +79,9 @@ export default function SessionHistoryItem({ session, onDelete, onExpand, isExpa
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {isExpanded ? (
-            <ChevronUp size={18} color="#999999" />
+            <ChevronUp size={18} color="#888" />
           ) : (
-            <ChevronDown size={18} color="#999999" />
+            <ChevronDown size={18} color="#888" />
           )}
           <button
             onClick={(e) => {

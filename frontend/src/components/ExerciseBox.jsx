@@ -15,7 +15,7 @@ import { DIFFICULTY_COLOR } from '../utils/exerciseData'
  *   side      — 'left' | 'right' (controls entrance direction)
  *   index     — position in panel list (used for staggered delay)
  */
-export default function ExerciseBox({ exercise, reps = 0, isActive = false, side = 'left', index = 0 }) {
+function ExerciseBox({ exercise, reps = 0, isActive = false, side = 'left', index = 0 }) {
   const repAnimControls = useAnimation()
   const prevReps = useRef(reps)
 
@@ -224,3 +224,5 @@ export default function ExerciseBox({ exercise, reps = 0, isActive = false, side
     </motion.div>
   )
 }
+
+export default React.memo(ExerciseBox)

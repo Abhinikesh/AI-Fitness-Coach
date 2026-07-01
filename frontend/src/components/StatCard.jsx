@@ -78,7 +78,7 @@ export default function StatCard({ label, value, suffix, icon: Icon, trend, dela
           <span
             style={{
               fontSize: 14,
-              color: '#999999',
+              color: '#888',
               fontWeight: 500,
             }}
           >

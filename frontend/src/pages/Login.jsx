@@ -195,10 +195,10 @@ export default function Login() {
 
   return (
     <div
-      className="min-h-screen w-full flex items-center justify-center p-4 sm:p-8"
+      className="min-h-screen w-full flex items-center justify-center p-5 sm:p-8"
       style={{ background: '#FFF8F0' }}
     >
-      <div className="w-full max-w-6xl flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
+      <div className="w-full max-w-6xl flex flex-col lg:flex-row items-center gap-8 lg:gap-16">
 
         {/* ══ LEFT SIDE ════════════════════════════════════════ */}
         <motion.div
@@ -277,7 +277,7 @@ export default function Login() {
           </motion.div>
 
           {/* Illustration */}
-          <motion.div variants={fadeUp} className="w-full">
+          <motion.div variants={fadeUp} className="w-full hidden sm:block">
             <ExerciseIllustration />
           </motion.div>
         </motion.div>

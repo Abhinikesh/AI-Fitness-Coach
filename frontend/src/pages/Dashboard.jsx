@@ -14,6 +14,7 @@ import SessionHistoryItem from '../components/SessionHistoryItem'
 import EmptyState from '../components/EmptyState'
 import PeriodFilter from '../components/PeriodFilter'
 import Spinner from '../components/Spinner'
+import { SkeletonStatsGrid, SkeletonChart, SkeletonHistoryItem } from '../components/Skeleton'
 
 import {
   fetchSessionStats,
@@ -22,14 +23,15 @@ import {
 } from '../utils/sessionApi'
 import { EXERCISE_DATA } from '../utils/exerciseData'
 import api from '../utils/api'
+import { useAuth } from '../context/AuthContext'
 
 export default function Dashboard() {
   const navigate = useNavigate()
+  const { user, updateUser } = useAuth()
 
   // ── States ──────────────────────────────────────────────────
   const [stats, setStats] = useState(null)
   const [history, setHistory] = useState([])
-  const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [period, setPeriod] = useState('week')
   const [expandedSessionId, setExpandedSessionId] = useState(null)
@@ -41,7 +43,7 @@ export default function Dashboard() {
     try {
       const res = await api.get('/api/auth/me')
       if (res.data && res.data.success) {
-        setProfile(res.data.user)
+        updateUser(res.data.user)
       }
     } catch (err) {
       console.error('Failed to load user profile:', err)
@@ -141,11 +143,44 @@ export default function Dashboard() {
           minHeight: '100vh',
           background: '#FFF8F0',
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+          flexDirection: 'column',
+          fontFamily: 'Inter, sans-serif',
         }}
       >
-        <Spinner text="Loading your progress..." />
+        <Navbar isSessionActive={false} />
+        <main style={{ flex: 1, padding: 24, maxWidth: 1100, width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
+          {/* Header Skeleton */}
+          <div style={{ marginBottom: 32 }}>
+            <div style={{ height: 28, width: 200, background: '#F0E8DC', borderRadius: 8, animation: 'shimmer 1.5s infinite linear' }} />
+            <div style={{ height: 14, width: 300, background: '#F0E8DC', borderRadius: 8, marginTop: 8, animation: 'shimmer 1.5s infinite linear' }} />
+          </div>
+          
+          {/* Stats Grid Skeleton */}
+          <SkeletonStatsGrid />
+
+          {/* Charts Row Skeleton */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gap: 20,
+              marginBottom: 32,
+            }}
+          >
+            <SkeletonChart />
+            <SkeletonChart />
+          </div>
+
+          {/* History Section Skeleton */}
+          <div>
+            <div style={{ height: 20, width: 150, background: '#F0E8DC', borderRadius: 8, marginBottom: 16, animation: 'shimmer 1.5s infinite linear' }} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <SkeletonHistoryItem />
+              <SkeletonHistoryItem />
+              <SkeletonHistoryItem />
+            </div>
+          </div>
+        </main>
       </div>
     )
   }
@@ -153,8 +188,8 @@ export default function Dashboard() {
   // Check if user has zero sessions
   const hasNoSessions = !stats || stats.totalSessions === 0
 
-  // Filter personal bests from profile
-  const personalBests = profile?.personalBests || {}
+  // Filter personal bests from user context (as required by Part 10 rule 9)
+  const personalBests = user?.personalBests || {}
   const activeBests = Object.entries(personalBests).filter(([_, reps]) => reps > 0)
 
   return (
@@ -205,7 +240,7 @@ export default function Dashboard() {
               background: 'white',
               borderRadius: 24,
               padding: '60px 24px',
-              boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
+              boxShadow: '0 4px 24px rgba(0,0,0,0.08)',
               textAlign: 'center',
               maxWidth: 500,
               margin: '40px auto 0 auto',

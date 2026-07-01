@@ -13,7 +13,7 @@ import { Volume2, VolumeX } from 'lucide-react'
  */
 export default function AudioControl({ isMuted = false, isSpeaking = false, onToggle }) {
   const iconColor = isMuted
-    ? '#999999'
+    ? '#888'
     : isSpeaking
       ? '#E8825A'
       : '#555555'

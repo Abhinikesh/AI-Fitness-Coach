@@ -69,18 +69,22 @@ const sessionRoutes = require('./routes/sessionRoutes')
 app.use('/api/auth',     authRoutes)
 app.use('/api/sessions', sessionRoutes)
 
-// ── 404 handler ──────────────────────────────────────────────
-app.use((req, res) => {
-  res.status(404).json({ status: 'error', message: `Route ${req.originalUrl} not found` })
+// ── 404 handler for unmatched API routes ──────────────────────
+app.use('/api/*', (req, res) => {
+  res.status(404).json({ success: false, message: 'API route not found' })
 })
 
-// ── Global error handler ─────────────────────────────────────
-// eslint-disable-next-line no-unused-vars
+// ── Fallback 404 handler for other routes ──────────────────────
+app.use((req, res) => {
+  res.status(404).json({ success: false, message: `Route ${req.originalUrl} not found` })
+})
+
+// ── Global error handler middleware ──────────────────────────
 app.use((err, req, res, next) => {
-  console.error('Unhandled error:', err.stack)
-  res.status(err.status || 500).json({
-    status:  'error',
-    message: process.env.NODE_ENV === 'production' ? 'Internal server error' : err.message,
+  console.error('Server error:', err)
+  res.status(err.statusCode || err.status || 500).json({
+    success: false,
+    message: err.message || 'Internal server error'
   })
 })
 

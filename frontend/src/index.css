@@ -67,3 +67,32 @@
     animation: pulseDot 1.5s ease-in-out infinite;
   }
 }
+
+/* ── Shimmer Animation for loading skeletons ─────────────── */
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ── Focus visible styles for keyboard navigation ────────── */
+*:focus-visible {
+  outline: 2px solid #E8825A;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Accessibility prefers-reduced-motion media query ───── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

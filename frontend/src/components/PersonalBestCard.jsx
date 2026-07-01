@@ -66,7 +66,7 @@ export default function PersonalBestCard({ exerciseId, repCount }) {
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          {repCount} <span style={{ fontSize: 12, fontWeight: 500, color: '#999999' }}>reps best</span>
+          {repCount} <span style={{ fontSize: 12, fontWeight: 500, color: '#888' }}>reps best</span>
         </span>
       </div>
     </motion.div>

@@ -39,6 +39,43 @@ function buildReason(exercise, trainedGroups, lastExerciseName) {
 }
 
 /**
+ * generateInitialRecommendations()
+ *
+ * Returns 3 beginner-friendly, diverse exercises to show as soon as
+ * a session starts (before any idle period occurs).
+ *
+ * @returns {Array} 3 recommendations: [{ exercise, reason }]
+ */
+export function generateInitialRecommendations() {
+  const STARTER_IDS = ['jumping_jacks', 'squats', 'pushups']
+  const reason = 'A great exercise to start your session'
+
+  const recs = []
+  for (const id of STARTER_IDS) {
+    const exercise = EXERCISE_DATA[id]
+    if (exercise) {
+      recs.push({ exercise, reason })
+    }
+  }
+
+  // If any starter IDs are missing from EXERCISE_DATA, fill with random beginners
+  if (recs.length < 3) {
+    const allExercises = Object.values(EXERCISE_DATA)
+    const beginners = shuffle(
+      allExercises.filter(
+        (ex) => ex.difficulty === 'beginner' && !STARTER_IDS.includes(ex.id)
+      )
+    )
+    for (const ex of beginners) {
+      if (recs.length >= 3) break
+      recs.push({ exercise: ex, reason })
+    }
+  }
+
+  return recs.slice(0, 3)
+}
+
+/**
  * getRecommendations(activeExercises)
  *
  * @param {Array} activeExercises — array of { exerciseId, reps, name } from useExerciseState
@@ -56,7 +93,7 @@ export function getRecommendations(activeExercises = []) {
   const attemptedIds = new Set(activeExercises.map((ae) => ae.exerciseId))
 
   // Name of the most recently trained exercise (last in array)
-  const lastEntry       = activeExercises[activeExercises.length - 1]
+  const lastEntry        = activeExercises[activeExercises.length - 1]
   const lastExerciseName = lastEntry ? EXERCISE_DATA[lastEntry.exerciseId]?.name : null
 
   // ── Step 1: Exercises from untrained muscle groups ─────────
@@ -98,8 +135,8 @@ export function getRecommendations(activeExercises = []) {
   }
 
   // ── Enforce diversity: different muscle groups where possible ─
-  const picked         = []
-  const pickedGroups   = new Set()
+  const picked       = []
+  const pickedGroups = new Set()
 
   for (const ex of deduped) {
     if (picked.length >= 3) break

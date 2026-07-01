@@ -29,17 +29,26 @@ export default function Navbar({
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownRef = useRef(null)
 
-  // ── Close dropdown on outside click ──────────────────────────
+  // ── Close dropdown on outside click or Escape key ───────────
   useEffect(() => {
     function handleOutsideClick(e) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setDropdownOpen(false)
       }
     }
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        setDropdownOpen(false)
+      }
+    }
     if (dropdownOpen) {
       document.addEventListener('mousedown', handleOutsideClick)
+      document.addEventListener('keydown', handleKeyDown)
     }
-    return () => document.removeEventListener('mousedown', handleOutsideClick)
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
   }, [dropdownOpen])
 
   const handleLogout = () => {
@@ -111,15 +120,18 @@ export default function Navbar({
               backgroundClip:      'text',
             }}>A</span>rgus
           </span>
-          <span style={{
-            fontSize:      9,
-            fontWeight:    600,
-            letterSpacing: '0.14em',
-            color:         '#BBBBBB',
-            textTransform: 'uppercase',
-            marginTop:     1,
-            fontFamily:    'Inter, sans-serif',
-          }}>
+          <span
+            className="hidden sm:inline"
+            style={{
+              fontSize:      9,
+              fontWeight:    600,
+              letterSpacing: '0.14em',
+              color:         '#BBBBBB',
+              textTransform: 'uppercase',
+              marginTop:     1,
+              fontFamily:    'Inter, sans-serif',
+            }}
+          >
             AI Fitness Coach
           </span>
         </div>
@@ -128,6 +140,7 @@ export default function Navbar({
 
       {/* ── CENTER: Session status pill ───────────────────────── */}
       <div
+        className="hidden sm:flex"
         style={{
           display:      'flex',
           alignItems:   'center',
@@ -157,7 +170,7 @@ export default function Navbar({
           style={{
             fontSize:   13,
             fontWeight: 600,
-            color:      isSessionActive ? '#2D7A57' : '#999999',
+            color:      isSessionActive ? '#2D7A57' : '#888',
             transition: 'color 0.3s ease',
             whiteSpace: 'nowrap',
           }}
@@ -183,6 +196,7 @@ export default function Navbar({
             onClick={() => setDropdownOpen((v) => !v)}
             aria-haspopup="true"
             aria-expanded={dropdownOpen}
+            aria-label="User menu"
             style={{
               display:      'flex',
               alignItems:   'center',
@@ -209,6 +223,7 @@ export default function Navbar({
             {/* User first name */}
             {user?.name && (
               <span
+                className="hidden sm:inline"
                 style={{
                   fontSize:   14,
                   color:      '#555555',
@@ -222,7 +237,7 @@ export default function Navbar({
 
             <ChevronDown
               size={16}
-              color="#999"
+              color="#888"
               style={{
                 transition: 'transform 0.2s ease',
                 transform:  dropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
@@ -273,7 +288,7 @@ export default function Navbar({
                     style={{
                       margin:       '2px 0 0',
                       fontSize:     12,
-                      color:        '#999999',
+                      color:        '#888',
                       whiteSpace:   'nowrap',
                       overflow:     'hidden',
                       textOverflow: 'ellipsis',

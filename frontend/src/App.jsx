@@ -1,50 +1,80 @@
 // frontend/src/App.jsx
 import React from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { GoogleOAuthProvider } from '@react-oauth/google'
 import { Toaster } from 'react-hot-toast'
+import { AnimatePresence } from 'framer-motion'
 
 import AuthProvider   from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import Login          from './pages/Login'
 import Exercise       from './pages/Exercise'
 import Dashboard      from './pages/Dashboard'
+import NotFound       from './pages/NotFound'
+import PageTransition from './components/PageTransition'
+
+/**
+ * Split route component to call useLocation safely inside BrowserRouter context.
+ */
+function AppRoutes() {
+  const location = useLocation()
+
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        {/* Public */}
+        <Route
+          path="/"
+          element={
+            <PageTransition>
+              <Login />
+            </PageTransition>
+          }
+        />
+
+        {/* Protected */}
+        <Route
+          path="/exercise"
+          element={
+            <ProtectedRoute>
+              <PageTransition>
+                <Exercise />
+              </PageTransition>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <PageTransition>
+                <Dashboard />
+              </PageTransition>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* 404 Catch-all */}
+        <Route
+          path="*"
+          element={
+            <PageTransition>
+              <NotFound />
+            </PageTransition>
+          }
+        />
+      </Routes>
+    </AnimatePresence>
+  )
+}
 
 // ── App root ──────────────────────────────────────────────────
 export default function App() {
   return (
     <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
-      {/*
-        BrowserRouter must wrap AuthProvider because AuthProvider
-        uses useNavigate() internally.
-      */}
       <BrowserRouter>
         <AuthProvider>
-          <Routes>
-            {/* Public */}
-            <Route path="/" element={<Login />} />
-
-            {/* Protected */}
-            <Route
-              path="/exercise"
-              element={
-                <ProtectedRoute>
-                  <Exercise />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute>
-                  <Dashboard />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Catch-all */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <AppRoutes />
         </AuthProvider>
       </BrowserRouter>
 

@@ -7,20 +7,18 @@ import React, {
 } from 'react'
 import Webcam from 'react-webcam'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Camera, CameraOff, Dumbbell, Play, Square } from 'lucide-react'
+import { Camera, CameraOff, Dumbbell, Play, Square, Monitor } from 'lucide-react'
 
 import Navbar               from '../components/Navbar'
-import ExercisePanel        from '../components/ExercisePanel'
 import ConnectionStatus     from '../components/ConnectionStatus'
 import ModelStatusBadge     from '../components/ModelStatusBadge'
-import RecommendationPanel  from '../components/RecommendationPanel'
+import ExerciseGridOverlay  from '../components/ExerciseGridOverlay'
 import useExerciseState     from '../hooks/useExerciseState'
 import useWebSocket         from '../hooks/useWebSocket'
 import useFrameCapture      from '../hooks/useFrameCapture'
 import usePoseDrawing       from '../hooks/usePoseDrawing'
 import useAudioCoach        from '../hooks/useAudioCoach'
 import useIdleDetection     from '../hooks/useIdleDetection'
-import useRecommendations   from '../hooks/useRecommendations'
 import { EXERCISE_DATA }    from '../utils/exerciseData'
 import { saveSession }      from '../utils/sessionApi'
 import toast                from 'react-hot-toast'
@@ -300,22 +298,24 @@ export default function Exercise() {
   const [sessionTime,     setSessionTime]     = useState(0)
   const [formFeedback,    setFormFeedback]    = useState('')
   const [usingTrainedModel, setUsingTrainedModel] = useState(false)
+  const [isTooNarrow,     setIsTooNarrow]     = useState(window.innerWidth < 900)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsTooNarrow(window.innerWidth < 900)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   // ── Idle detection ────────────────────────────────────────
   const { isIdle, resetIdleTimer } = useIdleDetection(isSessionActive, totalReps, 25)
-
-  // ── Recommendation panel ──────────────────────────────────
-  const {
-    showPanel,
-    recommendations,
-    dismissPanel,
-    selectRecommendation,
-  } = useRecommendations(isIdle, activeExercises, isSessionActive)
 
   // ── Session start time ref (set when starting, read when stopping) ─
   const sessionStartTimeRef = useRef(null)
 
   // ── Refs ──────────────────────────────────────────────────
+  const webcamCardRef   = useRef(null)
   const webcamRef       = useRef(null)
   const canvasRef       = useRef(null)
   const sessionTimerRef = useRef(null)
@@ -445,17 +445,15 @@ export default function Exercise() {
     }
   }, [disconnect]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Recommendation selection ────────────────────────────
+  // ── Recommendation/Library selection ────────────────────
   const handleSelectRecommendation = useCallback((exerciseId) => {
-    selectRecommendation(exerciseId)
     const exercise = EXERCISE_DATA[exerciseId]
     if (exercise) {
-      const matched = recommendations.find((r) => r.exercise.id === exerciseId)
-      const reason  = matched?.reason ?? 'A great choice for your session'
-      audioCoach.recommendExercise(exercise.name, reason)
+      audioCoach.recommendExercise(exercise.name, 'A great choice for your session')
     }
     resetIdleTimer()
-  }, [selectRecommendation, recommendations, audioCoach, resetIdleTimer])
+  }, [audioCoach, resetIdleTimer])
+  // Note: no dismissPanel needed — panel is always visible
 
   // ── Start / Stop handler ──────────────────────────────────
   const handleStartStop = useCallback(() => {
@@ -517,6 +515,31 @@ export default function Exercise() {
   const handleRetry       = useCallback(() => { setWebcamError(false) }, [])
 
   // ── Render ────────────────────────────────────────────────
+  if (isTooNarrow) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '100vh',
+          background: '#FFF8F0',
+          color: '#1A1A1A',
+          padding: 24,
+          textAlign: 'center',
+          fontFamily: 'Inter, sans-serif',
+        }}
+      >
+        <Monitor size={48} color="#E8825A" style={{ marginBottom: 16 }} />
+        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>Screen size too small</h2>
+        <p style={{ color: '#888', fontSize: 14, marginTop: 8, maxWidth: 360, lineHeight: 1.5 }}>
+          AI Exercise Observer works best on larger screens. Please use a tablet or desktop for the full experience.
+        </p>
+      </div>
+    )
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -525,7 +548,8 @@ export default function Exercise() {
       style={{
         display:       'flex',
         flexDirection: 'column',
-        minHeight:     '100vh',
+        height:        '100vh',
+        overflow:      'hidden',
         background:    '#FFF8F0',
         fontFamily:    'Inter, sans-serif',
       }}
@@ -538,22 +562,19 @@ export default function Exercise() {
         onToggleMute={audioCoach.toggleMute}
       />
 
-      {/* ── Side panels ────────────────────────────────────── */}
-      <ExercisePanel side="left"  activeExercises={activeExercises} />
-      <ExercisePanel side="right" activeExercises={activeExercises} />
-
-      {/* ── Main content ───────────────────────────────────── */}
-      <main style={{ flex: 1, padding: 20, paddingBottom: 84 }}>
-        {/* Webcam card */}
+      {/* ── Main content layout ─────────────────────────────── */}
+      <main style={{ flex: 1, padding: '16px', display: 'flex', flexDirection: 'column', paddingBottom: 80 }}>
+        {/* Single webcam card — full width, full remaining height */}
         <div
+          ref={webcamCardRef}
           style={{
+            flex: 1,
             background:   'white',
             borderRadius: 24,
             boxShadow:    '0 4px 24px rgba(0,0,0,0.08)',
-            overflow:     'hidden',
             position:     'relative',
-            height:       'calc(100vh - 64px - 64px - 40px)',
-            minHeight:    480,
+            overflow:     'hidden',
+            minHeight:    0,
           }}
         >
           {/* ── Brand pill ─────────────────────────────────── */}
@@ -715,6 +736,12 @@ export default function Exercise() {
             )}
           </AnimatePresence>
 
+          {/* Exercise grid overlay */}
+          <ExerciseGridOverlay
+            activeExercises={activeExercises}
+            containerRef={webcamCardRef}
+          />
+
           {/* ── Overlay states ───────────────────────── */}
           <AnimatePresence>
             {webcamError && (
@@ -726,14 +753,6 @@ export default function Exercise() {
           </AnimatePresence>
         </div>
       </main>
-
-      {/* ── Recommendation Panel ─────────────────────────────── */}
-      <RecommendationPanel
-        isVisible={showPanel}
-        recommendations={recommendations}
-        onSelectExercise={handleSelectRecommendation}
-        onDismiss={dismissPanel}
-      />
 
       {/* ── Bottom Status Bar ───────────────────────────────── */}
       <motion.footer

@@ -4,6 +4,7 @@ import base64
 import json
 import os
 import time
+import logging
 
 import cv2
 import numpy as np
@@ -15,6 +16,10 @@ import uvicorn
 from pose_module import PoseDetector
 from exercise_counter import ExerciseCounter
 from model_loader import ModelLoader
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 # Load env variables
 load_dotenv()
@@ -84,12 +89,12 @@ class ConnectionManager:
     async def connect(self, websocket: WebSocket):
         await websocket.accept()
         self.active_connections.append(websocket)
-        print(f"[WS] Client connected. Active: {len(self.active_connections)}")
+        logger.info(f"[WS] Client connected. Active: {len(self.active_connections)}")
 
     def disconnect(self, websocket: WebSocket):
         if websocket in self.active_connections:
             self.active_connections.remove(websocket)
-        print(f"[WS] Client disconnected. Active: {len(self.active_connections)}")
+        logger.info(f"[WS] Client disconnected. Active: {len(self.active_connections)}")
 
     async def send_json(self, websocket: WebSocket, data: dict):
         await websocket.send_text(json.dumps(data))
@@ -209,17 +214,17 @@ async def websocket_endpoint(websocket: WebSocket):
                         })
 
                 except base64.binascii.Error:
-                    print(f"[WS] Malformed base64 data on frame {frame_count} — skipping")
+                    logger.error(f"[WS] Malformed base64 data on frame {frame_count} — skipping")
                     continue
                 except Exception as frame_err:
-                    print(f"[WS] Frame processing error: {frame_err}")
+                    logger.error(f"[WS] Frame processing error: {frame_err}")
                     continue
 
             # Exercise Hint set
             elif msg_type == "set_exercise_hint":
                 ex_id = data.get("exerciseId")
                 counter.set_exercise_hint(ex_id)
-                print(f"[WS] Exercise hint set to: {ex_id}")
+                logger.info(f"[WS] Exercise hint set to: {ex_id}")
                 await manager.send_json(websocket, {
                     "type": "hint_set",
                     "exerciseId": ex_id
@@ -228,7 +233,7 @@ async def websocket_endpoint(websocket: WebSocket):
             # Exercise Hint clear
             elif msg_type == "clear_exercise_hint":
                 counter.clear_exercise_hint()
-                print("[WS] Exercise hint cleared")
+                logger.info("[WS] Exercise hint cleared")
                 await manager.send_json(websocket, {
                     "type": "hint_cleared"
                 })
@@ -242,7 +247,7 @@ async def websocket_endpoint(websocket: WebSocket):
 
             # Stop session
             elif msg_type == "stop":
-                print(f"[WS] Session stop requested. Total frames: {frame_count}")
+                logger.info(f"[WS] Session stop requested. Total frames: {frame_count}")
                 await manager.send_json(websocket, {
                     "type": "session_ended",
                     "totalFrames": frame_count,
@@ -252,7 +257,7 @@ async def websocket_endpoint(websocket: WebSocket):
     except WebSocketDisconnect:
         manager.disconnect(websocket)
     except Exception as exc:
-        print(f"[WS] Unexpected error: {exc}")
+        logger.error(f"[WS] Unexpected error: {exc}")
         try:
             await manager.send_json(websocket, {
                 "type": "error",

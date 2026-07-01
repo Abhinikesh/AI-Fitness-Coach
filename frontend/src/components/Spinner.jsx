@@ -52,7 +52,7 @@ export default function Spinner({ size = 'md', color = '#E8825A', text }) {
       {text && (
         <p
           style={{
-            color:      '#999999',
+            color:      '#888',
             fontSize:   '14px',
             fontFamily: 'Inter, sans-serif',
             margin:     0,
