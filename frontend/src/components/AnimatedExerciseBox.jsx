@@ -41,41 +41,41 @@ export default function AnimatedExerciseBox({ exerciseId, reps = 0, isActive = f
   let border = '1px solid rgba(240, 232, 220, 0.9)'
   let boxShadow = '0 2px 8px rgba(0, 0, 0, 0.08)'
   let padding = '8px 6px'
-  let nameSize = 9
-  let nameColor = '#555555'
-  let iconSize = 55
-  let iconColor = '#BBBBBB'
+  let nameSize = 11
+  let nameColor = '#222222'
+  let iconSize = 65
+  let iconColor = '#555555'
   let zIndex = 1
   let repSize = 16
   let repsLabelSize = 7
 
   if (isActive) {
     width = 150
-    height = 150  // Height must stay the same (100px) across all states
+    height = 150  // Height must stay the same (150px) across all states
     borderRadius = '14px'
     background = 'rgba(255, 255, 255, 0.96)'
     border = '2px solid #E8825A'
     boxShadow = '0 4px 20px rgba(232, 130, 90, 0.25)'
     padding = '10px 8px'
-    nameSize = 11
+    nameSize = 13
     nameColor = '#1A1A1A'
-    iconSize = 64
+    iconSize = 75
     iconColor = '#E8825A'
     zIndex = 10  // Floats above neighbors when active
-    repSize = 24
-    repsLabelSize = 9
+    repSize = 28
+    repsLabelSize = 10
   } else if (hasReps) {
     width = 150
-    height = 150  // Height must stay the same (100px) across all states
+    height = 150  // Height must stay the same (150px) across all states
     borderRadius = '12px'
     background = 'rgba(255, 255, 255, 0.88)'
     border = '1px solid rgba(232, 130, 90, 0.3)'
     padding = '8px 6px'
-    nameSize = 9
-    iconSize = 60
+    nameSize = 11
+    iconSize = 70
     iconColor = '#E8825A'
-    repSize = 18
-    repsLabelSize = 7
+    repSize = 22
+    repsLabelSize = 8
   }
 
   return (
