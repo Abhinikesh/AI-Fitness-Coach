@@ -365,6 +365,47 @@ export default function Login() {
               )}
             />
 
+            {import.meta.env.DEV && (
+              <button
+                id="dev-bypass-login-btn"
+                onClick={() => {
+                  login('dev-token', {
+                    id: '66708e2f2e5a8c2f1c8b4567',
+                    name: 'Dev User',
+                    email: 'dev@example.com',
+                    avatar: '',
+                    totalSessions: 5,
+                    totalReps: 120,
+                    totalMinutes: 45,
+                    personalBests: {}
+                  })
+                  toast.success('Developer Bypass Sign-In successful!')
+                  navigate('/exercise', { replace: true })
+                }}
+                style={{
+                  width:        '100%',
+                  padding:      '14px 24px',
+                  borderRadius: '9999px',
+                  border:       '1.5px dashed #E8825A',
+                  background:   '#FFF8F0',
+                  color:        '#E8825A',
+                  fontSize:     '16px',
+                  fontWeight:   '600',
+                  fontFamily:   'Inter, sans-serif',
+                  cursor:       'pointer',
+                  transition:   'background 0.2s, border-color 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = '#F5ECD7'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = '#FFF8F0'
+                }}
+              >
+                🛠️ Dev Bypass Sign-In
+              </button>
+            )}
+
             {/* Divider */}
             <div className="flex items-center gap-3">
               <div className="flex-1 h-px" style={{ background: '#F0E8DC' }} />

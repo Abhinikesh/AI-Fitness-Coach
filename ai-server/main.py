@@ -176,15 +176,24 @@ async def websocket_endpoint(websocket: WebSocket):
                     frame = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
 
                     if frame is None:
+                        logger.warning(f"[WS] Frame decoding failed (returned None)")
                         continue
 
                     frame_count += 1
+                    logger.info(f"[WS] Frame {frame_count}: Decoded successfully")
 
                     # Run pose detection
                     landmarks, _ = detector.find_pose(frame)
 
                     if landmarks:
+                        logger.info(f"[WS] Frame {frame_count}: Landmarks extracted successfully")
                         result = counter.process_frame(landmarks, frame_count)
+                        logger.info(
+                            f"[WS] Frame {frame_count}: Prediction made = '{result['exercise']}' "
+                            f"(confidence: {result['confidence']}) "
+                            f"usingTrainedModel: {result.get('usingTrainedModel', False)}"
+                        )
+
                         await manager.send_json(websocket, {
                             "type": "pose_result",
                             "landmarks": landmarks,
@@ -198,7 +207,9 @@ async def websocket_endpoint(websocket: WebSocket):
                             "sessionTime": time.time() - session_start,
                             "frameCount": frame_count,
                         })
+                        logger.info(f"[WS] Frame {frame_count}: Sent result to client")
                     else:
+                        logger.info(f"[WS] Frame {frame_count}: No landmarks detected")
                         await manager.send_json(websocket, {
                             "type": "pose_result",
                             "landmarks": [],
@@ -212,12 +223,13 @@ async def websocket_endpoint(websocket: WebSocket):
                             "sessionTime": time.time() - session_start,
                             "frameCount": frame_count,
                         })
+                        logger.info(f"[WS] Frame {frame_count}: Sent empty result to client")
 
                 except base64.binascii.Error:
                     logger.error(f"[WS] Malformed base64 data on frame {frame_count} — skipping")
                     continue
                 except Exception as frame_err:
-                    logger.error(f"[WS] Frame processing error: {frame_err}")
+                    logger.exception(f"[WS] Frame processing error on frame {frame_count}: {frame_err}")
                     continue
 
             # Exercise Hint set

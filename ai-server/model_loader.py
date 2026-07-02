@@ -168,7 +168,8 @@ class ModelLoader:
     def _predict_sklearn(self, feature_vector) -> dict:
         """Run a scikit-learn model prediction."""
         prediction  = self.model.predict([feature_vector])
-        exercise_id = str(prediction[0])
+        idx         = int(prediction[0])
+        exercise_id = self.label_map.get(str(idx), str(idx))
 
         if hasattr(self.model, "predict_proba"):
             proba      = self.model.predict_proba([feature_vector])[0]
