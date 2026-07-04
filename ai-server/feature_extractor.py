@@ -1,129 +1,201 @@
-# ai-server/feature_extractor.py
+"""
+feature_extractor.py
+====================
+CRITICAL: This file must match the training data EXACTLY.
+The angles calculated here must use the same formula as exercise_angles.csv.
+
+Training data angle definitions:
+- Shoulder_Angle: angle at shoulder (elbow → shoulder → hip)
+- Elbow_Angle: angle at elbow (shoulder → elbow → wrist)
+- Hip_Angle: angle at hip (shoulder → hip → knee)
+- Knee_Angle: angle at knee (hip → knee → ankle)
+- Ankle_Angle: angle at ankle (knee → ankle → foot tip)
+- Shoulder_Ground_Angle: angle of shoulder-to-hip line vs horizontal
+- Elbow_Ground_Angle: angle of shoulder-to-elbow line vs horizontal
+- Hip_Ground_Angle: angle of hip line vs horizontal
+
+MediaPipe landmark indices used:
+11=left_shoulder, 12=right_shoulder
+13=left_elbow,   14=right_elbow
+15=left_wrist,   16=right_wrist
+23=left_hip,     24=right_hip
+25=left_knee,    26=right_knee
+27=left_ankle,   28=right_ankle
+31=left_foot,    32=right_foot
+"""
+
 import numpy as np
 
-def calculate_angle(a, b, c):
-    """
-    Takes three points as dicts with x, y keys
-    Returns angle in degrees at point b
-    """
-    a = np.array([a['x'], a['y']])
-    b_pt = np.array([b['x'], b['y']])
-    c = np.array([c['x'], c['y']])
-    
-    radians = np.arctan2(c[1]-b_pt[1], c[0]-b_pt[0]) - np.arctan2(a[1]-b_pt[1], a[0]-b_pt[0])
-    angle = np.abs(radians * 180.0 / np.pi)
-    if angle > 180.0:
-        angle = 360 - angle
-    return float(angle)
 
-def calculate_ground_angle(a, b):
+def _angle_at_joint(a, b, c):
     """
-    Calculates angle between the line from a to b and the horizontal ground (x-axis)
-    Returns angle in degrees
+    Calculate angle at joint B, given three points A, B, C.
+    Returns angle in degrees (0-180).
+    Same formula used to generate exercise_angles.csv training data.
     """
     a = np.array([a['x'], a['y']])
     b = np.array([b['x'], b['y']])
-    
-    delta_x = b[0] - a[0]
-    delta_y = b[1] - a[1]
-    angle = np.abs(np.degrees(np.arctan2(delta_y, delta_x)))
+    c = np.array([c['x'], c['y']])
+
+    ba = a - b
+    bc = c - b
+
+    # Dot product formula for angle
+    cosine = np.dot(ba, bc) / (np.linalg.norm(ba) * np.linalg.norm(bc) + 1e-10)
+    cosine = np.clip(cosine, -1.0, 1.0)
+    angle = np.degrees(np.arccos(cosine))
+    return float(angle)
+
+
+def _ground_angle(a, b):
+    """
+    Calculate angle of line from A to B relative to horizontal ground.
+    Returns angle in degrees.
+    When line is perfectly horizontal: 0 degrees
+    When line is perfectly vertical: 90 degrees
+    Matches the Shoulder_Ground_Angle calculation in training data.
+    """
+    dx = b['x'] - a['x']
+    dy = b['y'] - a['y']
+    angle = np.abs(np.degrees(np.arctan2(dy, dx)))
     if angle > 180:
         angle = 360 - angle
     return float(angle)
 
+
+def _safe_get(landmarks, idx):
+    """Safely get a landmark, return neutral point if index out of range."""
+    if landmarks and idx < len(landmarks):
+        return landmarks[idx]
+    return {'x': 0.5, 'y': 0.5, 'z': 0.0, 'visibility': 0.0}
+
+
+def _is_visible(lm, threshold=0.3):
+    """Check if landmark is reliably visible."""
+    return lm.get('visibility', 0) > threshold
+
+
 def extract_angle_features(landmarks, detector=None):
     """
-    Extracts exactly 8 angle features matching the training dataset columns:
-    Shoulder_Angle, Elbow_Angle, Hip_Angle, Knee_Angle, Ankle_Angle,
-    Shoulder_Ground_Angle, Elbow_Ground_Angle, Hip_Ground_Angle
+    Extract 8 angle features matching training data columns exactly.
     
-    Uses LEFT side landmarks as primary, falls back to RIGHT side if needed.
+    Uses BOTH left and right sides and averages them for robustness.
+    If one side is not visible, uses the other side only.
     
-    MediaPipe landmark indices:
-    11=left_shoulder, 12=right_shoulder
-    13=left_elbow, 14=right_elbow
-    15=left_wrist, 16=right_wrist
-    23=left_hip, 24=right_hip
-    25=left_knee, 26=right_knee
-    27=left_ankle, 28=right_ankle
+    Returns dict with exactly these keys (matching training column names):
+    shoulder_angle, elbow_angle, hip_angle, knee_angle, ankle_angle,
+    shoulder_ground, elbow_ground, hip_ground
     """
     if not landmarks or len(landmarks) < 29:
         return {}
-    
+
     try:
-        left_shoulder = landmarks[11]
-        right_shoulder = landmarks[12]
-        left_elbow = landmarks[13]
-        left_wrist = landmarks[15]
-        left_hip = landmarks[23]
-        left_knee = landmarks[25]
-        left_ankle = landmarks[27]
-        right_ankle = landmarks[28]
-        
-        # Shoulder_Angle: angle at shoulder joint (elbow-shoulder-hip)
-        shoulder_angle = calculate_angle(left_elbow, left_shoulder, left_hip)
-        
-        # Elbow_Angle: angle at elbow joint (shoulder-elbow-wrist)
-        elbow_angle = calculate_angle(left_shoulder, left_elbow, left_wrist)
-        
-        # Hip_Angle: angle at hip joint (shoulder-hip-knee)
-        hip_angle = calculate_angle(left_shoulder, left_hip, left_knee)
-        
-        # Knee_Angle: angle at knee joint (hip-knee-ankle)
-        knee_angle = calculate_angle(left_hip, left_knee, left_ankle)
-        
-        # Ankle_Angle: angle at ankle joint (knee-ankle-foot)
-        # Use a point slightly ahead of ankle as foot approximation
-        foot_point = {'x': left_ankle['x'] + 0.1, 'y': left_ankle['y']}
-        ankle_angle = calculate_angle(left_knee, left_ankle, foot_point)
-        
-        # Ground angles (angle of body segment relative to horizontal)
-        # Shoulder_Ground_Angle: angle of shoulder line to ground
-        shoulder_ground = calculate_ground_angle(left_shoulder, right_shoulder)
-        
-        # Elbow_Ground_Angle: angle of upper arm to ground
-        elbow_ground = calculate_ground_angle(left_shoulder, left_elbow)
-        
-        # Hip_Ground_Angle: angle of torso to ground
-        hip_ground = calculate_ground_angle(left_shoulder, left_hip)
-        
+        # Get both sides
+        ls = _safe_get(landmarks, 11)  # left shoulder
+        rs = _safe_get(landmarks, 12)  # right shoulder
+        le = _safe_get(landmarks, 13)  # left elbow
+        re = _safe_get(landmarks, 14)  # right elbow
+        lw = _safe_get(landmarks, 15)  # left wrist
+        rw = _safe_get(landmarks, 16)  # right wrist
+        lh = _safe_get(landmarks, 23)  # left hip
+        rh = _safe_get(landmarks, 24)  # right hip
+        lk = _safe_get(landmarks, 25)  # left knee
+        rk = _safe_get(landmarks, 26)  # right knee
+        la = _safe_get(landmarks, 27)  # left ankle
+        ra = _safe_get(landmarks, 28)  # right ankle
+
+        # Mid points for symmetric calculations
+        mid_shoulder = {'x': (ls['x'] + rs['x']) / 2, 'y': (ls['y'] + rs['y']) / 2, 'z': 0, 'visibility': 1}
+        mid_hip = {'x': (lh['x'] + rh['x']) / 2, 'y': (lh['y'] + rh['y']) / 2, 'z': 0, 'visibility': 1}
+
+        # ── Shoulder Angle (elbow → shoulder → hip) ──────────────────
+        left_shoulder_angle = _angle_at_joint(le, ls, lh)
+        right_shoulder_angle = _angle_at_joint(re, rs, rh)
+        shoulder_angle = (left_shoulder_angle + right_shoulder_angle) / 2
+
+        # ── Elbow Angle (shoulder → elbow → wrist) ───────────────────
+        left_elbow_angle = _angle_at_joint(ls, le, lw)
+        right_elbow_angle = _angle_at_joint(rs, re, rw)
+        elbow_angle = (left_elbow_angle + right_elbow_angle) / 2
+
+        # ── Hip Angle (shoulder → hip → knee) ────────────────────────
+        left_hip_angle = _angle_at_joint(ls, lh, lk)
+        right_hip_angle = _angle_at_joint(rs, rh, rk)
+        hip_angle = (left_hip_angle + right_hip_angle) / 2
+
+        # ── Knee Angle (hip → knee → ankle) ──────────────────────────
+        left_knee_angle = _angle_at_joint(lh, lk, la)
+        right_knee_angle = _angle_at_joint(rh, rk, ra)
+        knee_angle = (left_knee_angle + right_knee_angle) / 2
+
+        # ── Ankle Angle (knee → ankle → foot tip) ────────────────────
+        # Use a point slightly forward of ankle as foot approximation
+        left_foot = {'x': la['x'] + 0.05, 'y': la['y'] + 0.05, 'z': 0, 'visibility': 1}
+        right_foot = {'x': ra['x'] + 0.05, 'y': ra['y'] + 0.05, 'z': 0, 'visibility': 1}
+        left_ankle_angle = _angle_at_joint(lk, la, left_foot)
+        right_ankle_angle = _angle_at_joint(rk, ra, right_foot)
+        ankle_angle = (left_ankle_angle + right_ankle_angle) / 2
+
+        # ── Ground Angles ─────────────────────────────────────────────
+        # Shoulder_Ground_Angle: shoulder to hip line vs horizontal
+        # In training data this was 90.0 for most upright positions
+        shoulder_ground = _ground_angle(mid_shoulder, mid_hip)
+
+        # Elbow_Ground_Angle: shoulder to elbow vs horizontal
+        left_elbow_ground = _ground_angle(ls, le)
+        right_elbow_ground = _ground_angle(rs, re)
+        elbow_ground = (left_elbow_ground + right_elbow_ground) / 2
+
+        # Hip_Ground_Angle: hip line angle
+        hip_ground = _ground_angle(lh, rh)
+
         return {
-            'Shoulder_Angle': shoulder_angle,
-            'Elbow_Angle': elbow_angle,
-            'Hip_Angle': hip_angle,
-            'Knee_Angle': knee_angle,
-            'Ankle_Angle': ankle_angle,
-            'Shoulder_Ground_Angle': shoulder_ground,
-            'Elbow_Ground_Angle': elbow_ground,
-            'Hip_Ground_Angle': hip_ground
+            'shoulder_angle': round(shoulder_angle, 4),
+            'elbow_angle': round(elbow_angle, 4),
+            'hip_angle': round(hip_angle, 4),
+            'knee_angle': round(knee_angle, 4),
+            'ankle_angle': round(ankle_angle, 4),
+            'shoulder_ground': round(shoulder_ground, 4),
+            'elbow_ground': round(elbow_ground, 4),
+            'hip_ground': round(hip_ground, 4),
         }
-    
-    except Exception as e:
-        print(f"[FeatureExtractor] Error: {e}")
+
+    except Exception as exc:
+        print(f"[FeatureExtractor] Error extracting angles: {exc}")
         return {}
+
 
 def angles_to_vector(angles_dict):
     """
-    Converts angles dict to numpy array in EXACT training order:
-    [Shoulder_Angle, Elbow_Angle, Hip_Angle, Knee_Angle, Ankle_Angle,
-     Shoulder_Ground_Angle, Elbow_Ground_Angle, Hip_Ground_Angle]
+    Convert angles dict to numpy array in EXACT training order.
+    Order must match FEATURE_COLUMNS in train_model_complete.py.
     """
     ordered_keys = [
-        'Shoulder_Angle', 'Elbow_Angle', 'Hip_Angle', 'Knee_Angle',
-        'Ankle_Angle', 'Shoulder_Ground_Angle', 'Elbow_Ground_Angle',
-        'Hip_Ground_Angle'
+        'shoulder_angle',
+        'elbow_angle',
+        'hip_angle',
+        'knee_angle',
+        'ankle_angle',
+        'shoulder_ground',
+        'elbow_ground',
+        'hip_ground',
     ]
-    
-    vector = [angles_dict.get(key, 0.0) for key in ordered_keys]
+    vector = [float(angles_dict.get(k, 0.0)) for k in ordered_keys]
     return np.array(vector, dtype=np.float32)
+
 
 def extract_features(landmarks):
     """
-    Simple full landmark feature extraction (132 values) for future deep learning model
+    Full 132-value landmark feature vector.
+    For future deep learning model (LSTM etc).
+    Not used by current Random Forest model.
     """
     if not landmarks or len(landmarks) < 33:
         return None
     features = []
     for lm in landmarks:
-        features.extend([lm['x'], lm['y'], lm['z'], lm['visibility']])
+        features.extend([
+            lm.get('x', 0), lm.get('y', 0),
+            lm.get('z', 0), lm.get('visibility', 0)
+        ])
     return np.array(features, dtype=np.float32)

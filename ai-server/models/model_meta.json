@@ -1,0 +1,23 @@
+{
+  "feature_columns": [
+    "shoulder_angle",
+    "elbow_angle",
+    "hip_angle",
+    "knee_angle",
+    "ankle_angle",
+    "shoulder_ground",
+    "elbow_ground",
+    "hip_ground"
+  ],
+  "num_features": 8,
+  "classes": [
+    "jumping_jacks",
+    "pullups",
+    "pushups",
+    "russian_twists",
+    "sit_ups",
+    "squats"
+  ],
+  "accuracy": 0.9395155068662243,
+  "num_training_samples": 25924
+}
