@@ -11,13 +11,15 @@
   ],
   "num_features": 8,
   "classes": [
+    "bicep_curls",
     "jumping_jacks",
+    "plank",
     "pullups",
     "pushups",
     "russian_twists",
-    "sit_ups",
+    "shoulder_press",
     "squats"
   ],
-  "accuracy": 0.9395155068662243,
-  "num_training_samples": 25924
+  "accuracy": 0.9527747334861014,
+  "num_training_samples": 40144
 }

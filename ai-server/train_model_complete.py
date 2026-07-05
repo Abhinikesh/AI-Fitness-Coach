@@ -135,6 +135,44 @@ else:
     print(f"  INFO: Dataset 2 not found at {dataset2_angles} — using only dataset 1")
     print(f"  To use dataset 2: rename your files to data/new_angles.csv and data/new_labels.csv")
 
+# Load image-extracted data
+image_csv = 'data/image_angles_extracted.csv'
+if os.path.exists(image_csv):
+    df_img = pd.read_csv(image_csv)
+    print(f"  Image dataset: {len(df_img)} rows")
+    print(f"  {df_img['Label'].value_counts().to_dict()}")
+    for _, row in df_img.iterrows():
+        rows.append({
+            'exercise': row['Label'],
+            'shoulder_angle': row['shoulder_angle'],
+            'elbow_angle': row['elbow_angle'],
+            'hip_angle': row['hip_angle'],
+            'knee_angle': row['knee_angle'],
+            'ankle_angle': row['ankle_angle'],
+            'shoulder_ground': row['shoulder_ground'],
+            'elbow_ground': row['elbow_ground'],
+            'hip_ground': row['hip_ground'],
+        })
+
+# Load video-extracted data
+video_csv = 'data/video_angles_extracted.csv'
+if os.path.exists(video_csv):
+    df_video = pd.read_csv(video_csv)
+    print(f"  Video dataset: {len(df_video)} rows")
+    print(f"  {df_video['Label'].value_counts().to_dict()}")
+    for _, row in df_video.iterrows():
+        rows.append({
+            'exercise': row['Label'],
+            'shoulder_angle': row['shoulder_angle'],
+            'elbow_angle': row['elbow_angle'],
+            'hip_angle': row['hip_angle'],
+            'knee_angle': row['knee_angle'],
+            'ankle_angle': row['ankle_angle'],
+            'shoulder_ground': row['shoulder_ground'],
+            'elbow_ground': row['elbow_ground'],
+            'hip_ground': row['hip_ground'],
+        })
+
 if len(rows) == 0:
     print("\nERROR: No data loaded. Make sure data/exercise_angles.csv exists.")
     exit(1)

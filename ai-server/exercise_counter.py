@@ -37,6 +37,7 @@ class ExerciseCounter:
         self.confidence_history = []  # last 10 confidence scores for smoothing
         self.exercise_history = []    # last 10 predicted exercises for smoothing
         self.hinted_exercise = None
+        self.current_exercise_for_stage = None  # tracks which exercise owns current stage
 
     def set_exercise_hint(self, exercise_id):
         self.hinted_exercise = exercise_id
@@ -63,10 +64,17 @@ class ExerciseCounter:
         elif self.model_loader.is_loaded:
             feature_vector = angles_to_vector(angles)
             result = self.model_loader.predict(feature_vector)
-            if result and result['confidence'] >= 0.50:
+            if result and result['confidence'] > 0.45:
                 pred_exercise = result['exercise_id']
-                
-                # Apply sanity checks to filter out false positives (e.g. standing classified as pushups)
+                raw_confidence = result['confidence']
+
+                # If model is very confident about a NEW exercise, clear stale history
+                if raw_confidence > 0.70:
+                    current_majority = Counter(self.exercise_history).most_common(1)[0][0] if self.exercise_history else None
+                    if current_majority != pred_exercise:
+                        self.exercise_history.clear()
+
+                # Apply sanity checks to filter out false positives
                 is_valid = True
                 try:
                     ls = landmarks[LEFT_SHOULDER]
@@ -75,25 +83,25 @@ class ExerciseCounter:
                     rh = landmarks[RIGHT_HIP]
                     shoulder_y = (ls["y"] + rs["y"]) / 2
                     hip_y = (lh["y"] + rh["y"]) / 2
-                    
-                    if pred_exercise == "pushups":
-                        # Pushups must have horizontal torso orientation
+
+                    if pred_exercise in ("pushups", "plank"):
+                        # Pushups and Planks must have horizontal torso orientation
                         if abs(shoulder_y - hip_y) > 0.25:
                             is_valid = False
-                    elif pred_exercise in ("squats", "jumping_jacks", "pullups"):
-                        # Squats, jumping jacks, and pullups must be vertical torso
-                        if abs(shoulder_y - hip_y) < 0.20:
+                    elif pred_exercise in ("squats", "jumping_jacks", "pullups", "bicep_curls", "shoulder_press"):
+                        # Squats, jacks, pullups, curls, and press must be vertical torso orientation
+                        if abs(shoulder_y - hip_y) < 0.18:
                             is_valid = False
                 except (IndexError, KeyError):
                     pass
-                
+
                 if is_valid:
                     detected_exercise = pred_exercise
-                    confidence = result['confidence']
+                    confidence = raw_confidence
 
         if not detected_exercise:
             detected_exercise = self.detect_exercise_rules(landmarks)
-            confidence = 0.65
+            confidence = 0.65  # rules-based matches are specific, use 0.65 so they bypass time-based guards
 
         # Smooth confidence
         self.confidence_history.append(confidence)
@@ -109,7 +117,7 @@ class ExerciseCounter:
         counts = Counter(self.exercise_history)
         majority_exercise, majority_count = counts.most_common(1)[0]
         
-        if majority_count >= 6:
+        if majority_count >= 3:
             smoothed_exercise = majority_exercise
         else:
             smoothed_exercise = self.current_exercise
@@ -147,7 +155,7 @@ class ExerciseCounter:
                 reps = self.rep_counts.get(self.current_exercise, 0)
                 reps, is_correct, feedback = reps, True, "Move into position"
             else:
-                reps, is_correct, feedback = self.count_reps(landmarks, detected_exercise, angles)
+                reps, is_correct, feedback = self.count_reps(landmarks, smoothed_exercise, angles, confidence)
         else:
             reps, is_correct, feedback = 0, False, "No exercise detected"
 
@@ -209,28 +217,41 @@ class ExerciseCounter:
         except (IndexError, KeyError):
             return None
 
-    def count_reps(self, landmarks, exercise, angles):
+    def count_reps(self, landmarks, exercise, angles, confidence=0.0):
         if exercise not in self.rep_counts:
             self.rep_counts[exercise] = 0
 
         try:
             if exercise == "squats":
-                return self._count_squats(landmarks, angles)
+                return self._count_squats(landmarks, angles, confidence)
             elif exercise == "pushups":
                 return self._count_pushups(landmarks, angles)
             elif exercise == "pullups":
                 return self._count_pullups(landmarks, angles)
-            elif exercise in ("jumping_jacks", "high_knees"):
-                return self._count_time_based(exercise)
+            elif exercise == "bicep_curls":
+                return self._count_bicep_curls(landmarks, angles)
+            elif exercise == "shoulder_press":
+                return self._count_shoulder_press(landmarks, angles)
+            elif exercise in ("jumping_jacks", "high_knees", "russian_twists", "plank"):
+                return self._count_time_based(exercise, confidence)
             else:
                 return self.rep_counts[exercise], True, "Good form"
         except Exception as exc:
             print(f"[ExerciseCounter.count_reps] {exc}")
             return self.rep_counts.get(exercise, 0), False, "Processing..."
 
-    def _count_squats(self, landmarks, angles):
+    def _count_squats(self, landmarks, angles, confidence=0.0):
         exercise = "squats"
-        angle = angles.get("Knee_Angle", 180.0)
+        if exercise != self.current_exercise_for_stage:
+            self.stage = None
+            self.current_exercise_for_stage = exercise
+
+        # Prevent squats from counting when person is horizontal (pushup position)
+        shoulder_g = angles.get('shoulder_ground', 90)
+        if shoulder_g < 45:
+            return self.rep_counts.get(exercise, 0), False, "Not a squat position"
+
+        angle = angles.get("knee_angle", 180.0)
         now = time.time()
 
         if angle < 100 and self.stage != "down":
@@ -263,7 +284,11 @@ class ExerciseCounter:
 
     def _count_pushups(self, landmarks, angles):
         exercise = "pushups"
-        angle = angles.get("Elbow_Angle", 180.0)
+        if exercise != self.current_exercise_for_stage:
+            self.stage = None
+            self.current_exercise_for_stage = exercise
+
+        angle = angles.get("elbow_angle", 180.0)
         now = time.time()
 
         if angle < 90 and self.stage != "down":
@@ -290,7 +315,11 @@ class ExerciseCounter:
 
     def _count_pullups(self, landmarks, angles):
         exercise = "pullups"
-        angle = angles.get("Elbow_Angle", 180.0)
+        if exercise != self.current_exercise_for_stage:
+            self.stage = None
+            self.current_exercise_for_stage = exercise
+
+        angle = angles.get("elbow_angle", 180.0)
         now = time.time()
 
         if angle > 150 and self.stage != "down":
@@ -314,14 +343,87 @@ class ExerciseCounter:
 
         return self.rep_counts[exercise], True, feedback
 
-    def _count_time_based(self, exercise):
+    def _count_bicep_curls(self, landmarks, angles):
+        exercise = "bicep_curls"
+        if exercise != self.current_exercise_for_stage:
+            self.stage = None
+            self.current_exercise_for_stage = exercise
+
+        angle = angles.get("elbow_angle", 180.0)
         now = time.time()
-        if now - self.last_rep_time > 3.0:   # raised from 1.5s to 3.0s to cut false positives
+
+        if angle < 75 and self.stage != "down":
+            self.stage = "down"
+            self.stage_change_time = now
+
+        if angle > 140 and self.stage == "down":
+            rep_duration = now - self.stage_change_time
+            if rep_duration >= self.MIN_REP_DURATION:
+                self.stage = "up"
+                self.last_rep_time = now
+                self.rep_counts[exercise] += 1
+                return self.rep_counts[exercise], True, "Good curl!"
+            else:
+                return self.rep_counts[exercise], False, "Slower — control the movement"
+
+        if self.stage == "down":
+            feedback = "Straighten your arms"
+        else:
+            feedback = "Curl the weight up"
+
+        return self.rep_counts[exercise], True, feedback
+
+    def _count_shoulder_press(self, landmarks, angles):
+        exercise = "shoulder_press"
+        if exercise != self.current_exercise_for_stage:
+            self.stage = None
+            self.current_exercise_for_stage = exercise
+
+        angle = angles.get("elbow_angle", 180.0)
+        now = time.time()
+
+        if angle < 85 and self.stage != "down":
+            self.stage = "down"
+            self.stage_change_time = now
+
+        if angle > 150 and self.stage == "down":
+            rep_duration = now - self.stage_change_time
+            if rep_duration >= self.MIN_REP_DURATION:
+                self.stage = "up"
+                self.last_rep_time = now
+                self.rep_counts[exercise] += 1
+                return self.rep_counts[exercise], True, "Great press!"
+            else:
+                return self.rep_counts[exercise], False, "Slower — control the movement"
+
+        if self.stage == "down":
+            feedback = "Press overhead!"
+        else:
+            feedback = "Lower weights to shoulders"
+
+        return self.rep_counts[exercise], True, feedback
+
+    def _count_time_based(self, exercise, confidence=0.0):
+        # Don't count time-based reps if confidence is too low
+        if exercise in ("jumping_jacks", "high_knees") and confidence < 0.60:
+            return self.rep_counts.get(exercise, 0), False, "Keep moving"
+        if exercise == "russian_twists" and confidence < 0.55:
+            return self.rep_counts.get(exercise, 0), False, "Keep moving"
+        if exercise == "plank" and confidence < 0.50:
+            return self.rep_counts.get(exercise, 0), False, "Hold the plank"
+
+        now = time.time()
+        # Responsive timing check: 1.5s for dynamic, 2.0s for plank hold reps
+        interval = 2.0 if exercise == "plank" else 1.5
+        if now - self.last_rep_time > interval:
             self.rep_counts[exercise] += 1
             self.last_rep_time = now
-            return self.rep_counts[exercise], True, "Keep it up!"
+            feedback = "Keep holding!" if exercise == "plank" else "Keep it up!"
+            return self.rep_counts[exercise], True, feedback
 
-        return self.rep_counts[exercise], True, "Good rhythm!"
+        feedback = "Hold steady!" if exercise == "plank" else "Good rhythm!"
+        return self.rep_counts[exercise], True, feedback
+
 
     def get_all_counts(self):
         return self.rep_counts.copy()
@@ -332,6 +434,8 @@ class ExerciseCounter:
         self.stage = None
         self.frame_buffer = []
         self.confidence_history = []
+        self.exercise_history = []
         self.hinted_exercise = None
+        self.current_exercise_for_stage = None
         self.last_rep_time = time.time()
         self.stage_change_time = time.time()

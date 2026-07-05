@@ -150,3 +150,7 @@ $RECYCLE.BIN/
 *.tmp
 *.temp
 *.orig
+ai-server/models/*.pkl
+ai-server/models/*.h5
+ai-server/models/*.keras
+ai-server/data/

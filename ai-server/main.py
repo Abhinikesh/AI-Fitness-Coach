@@ -180,15 +180,15 @@ async def websocket_endpoint(websocket: WebSocket):
                         continue
 
                     frame_count += 1
-                    logger.info(f"[WS] Frame {frame_count}: Decoded successfully")
+                    logger.debug(f"[WS] Frame {frame_count}: Decoded successfully")
 
                     # Run pose detection
                     landmarks, _ = detector.find_pose(frame)
 
                     if landmarks:
-                        logger.info(f"[WS] Frame {frame_count}: Landmarks extracted successfully")
+                        logger.debug(f"[WS] Frame {frame_count}: Landmarks extracted successfully")
                         result = counter.process_frame(landmarks, frame_count)
-                        logger.info(
+                        logger.debug(
                             f"[WS] Frame {frame_count}: Prediction made = '{result['exercise']}' "
                             f"(confidence: {result['confidence']}) "
                             f"usingTrainedModel: {result.get('usingTrainedModel', False)}"
@@ -207,9 +207,9 @@ async def websocket_endpoint(websocket: WebSocket):
                             "sessionTime": time.time() - session_start,
                             "frameCount": frame_count,
                         })
-                        logger.info(f"[WS] Frame {frame_count}: Sent result to client")
+                        logger.debug(f"[WS] Frame {frame_count}: Sent result to client")
                     else:
-                        logger.info(f"[WS] Frame {frame_count}: No landmarks detected")
+                        logger.debug(f"[WS] Frame {frame_count}: No landmarks detected")
                         await manager.send_json(websocket, {
                             "type": "pose_result",
                             "landmarks": [],
@@ -223,7 +223,7 @@ async def websocket_endpoint(websocket: WebSocket):
                             "sessionTime": time.time() - session_start,
                             "frameCount": frame_count,
                         })
-                        logger.info(f"[WS] Frame {frame_count}: Sent empty result to client")
+                        logger.debug(f"[WS] Frame {frame_count}: Sent empty result to client")
 
                 except base64.binascii.Error:
                     logger.error(f"[WS] Malformed base64 data on frame {frame_count} — skipping")
