@@ -196,9 +196,6 @@ FEATURE_COLUMNS = [
     'hip_angle',        # angle at hip joint
     'knee_angle',       # angle at knee joint
     'ankle_angle',      # angle at ankle joint
-    'shoulder_ground',  # shoulder line angle to horizontal
-    'elbow_ground',     # upper arm angle to horizontal
-    'hip_ground',       # torso angle to horizontal
 ]
 
 X = df[FEATURE_COLUMNS].fillna(0).values

@@ -4,12 +4,9 @@
     "elbow_angle",
     "hip_angle",
     "knee_angle",
-    "ankle_angle",
-    "shoulder_ground",
-    "elbow_ground",
-    "hip_ground"
+    "ankle_angle"
   ],
-  "num_features": 8,
+  "num_features": 5,
   "classes": [
     "bicep_curls",
     "jumping_jacks",
@@ -20,6 +17,6 @@
     "shoulder_press",
     "squats"
   ],
-  "accuracy": 0.9527747334861014,
-  "num_training_samples": 40144
+  "accuracy": 0.9275520407235706,
+  "num_training_samples": 44003
 }

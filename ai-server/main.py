@@ -188,7 +188,7 @@ async def websocket_endpoint(websocket: WebSocket):
                     if landmarks:
                         logger.debug(f"[WS] Frame {frame_count}: Landmarks extracted successfully")
                         result = counter.process_frame(landmarks, frame_count)
-                        logger.debug(
+                        logger.info(
                             f"[WS] Frame {frame_count}: Prediction made = '{result['exercise']}' "
                             f"(confidence: {result['confidence']}) "
                             f"usingTrainedModel: {result.get('usingTrainedModel', False)}"

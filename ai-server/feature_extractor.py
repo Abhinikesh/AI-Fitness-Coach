@@ -176,9 +176,6 @@ def angles_to_vector(angles_dict):
         'hip_angle',
         'knee_angle',
         'ankle_angle',
-        'shoulder_ground',
-        'elbow_ground',
-        'hip_ground',
     ]
     vector = [float(angles_dict.get(k, 0.0)) for k in ordered_keys]
     return np.array(vector, dtype=np.float32)

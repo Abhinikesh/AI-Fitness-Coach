@@ -179,12 +179,14 @@ export default function Login() {
     } catch (err) {
       toast.dismiss(loadingToast)
       console.error('Google login failed:', err)
-      toast.error('Sign in failed. Please try again.')
+      const errMsg = err.response?.data?.message || err.message || 'Unknown backend error'
+      toast.error(`Sign in failed (Backend): ${errMsg}`)
     }
   }
 
-  const handleGoogleError = () => {
-    toast.error('Sign in failed. Please try again.')
+  const handleGoogleError = (err) => {
+    console.error('Google OAuth client-side error:', err)
+    toast.error('Sign in failed (Google OAuth client error). Check console/network.')
   }
 
   // ── Animation variants ────────────────────────────────────
