@@ -17,6 +17,6 @@
     "shoulder_press",
     "squats"
   ],
-  "accuracy": 0.9275520407235706,
-  "num_training_samples": 44003
+  "accuracy": 0.9583843954248366,
+  "num_training_samples": 78336
 }

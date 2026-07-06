@@ -38,6 +38,12 @@ class ExerciseCounter:
         self.exercise_history = []    # last 10 predicted exercises for smoothing
         self.hinted_exercise = None
         self.current_exercise_for_stage = None  # tracks which exercise owns current stage
+        self.wrist_history = []  # stores last 20 wrist positions
+        self.WRIST_HISTORY_SIZE = 20
+        self.jump_rope_peak_detected = False
+        self.last_jump_rope_count_time = time.time()
+        self.MIN_JUMP_ROPE_INTERVAL = 0.3  # max 3 jumps per second
+        self.last_landmarks = []
 
     def set_exercise_hint(self, exercise_id):
         self.hinted_exercise = exercise_id
@@ -46,6 +52,7 @@ class ExerciseCounter:
         self.hinted_exercise = None
 
     def process_frame(self, landmarks, frame_count):
+        self.last_landmarks = landmarks
         if not landmarks:
             return self._empty_result()
 
@@ -155,7 +162,9 @@ class ExerciseCounter:
                 reps = self.rep_counts.get(self.current_exercise, 0)
                 reps, is_correct, feedback = reps, True, "Move into position"
             else:
-                reps, is_correct, feedback = self.count_reps(landmarks, smoothed_exercise, angles, confidence)
+                reps, is_correct, feedback = self._count_reps(
+                    landmarks, smoothed_exercise, angles, confidence
+                )
         else:
             reps, is_correct, feedback = 0, False, "No exercise detected"
 
@@ -217,7 +226,7 @@ class ExerciseCounter:
         except (IndexError, KeyError):
             return None
 
-    def count_reps(self, landmarks, exercise, angles, confidence=0.0):
+    def _count_reps(self, landmarks, exercise, angles, confidence=0.0):
         if exercise not in self.rep_counts:
             self.rep_counts[exercise] = 0
 
@@ -232,12 +241,14 @@ class ExerciseCounter:
                 return self._count_bicep_curls(landmarks, angles)
             elif exercise == "shoulder_press":
                 return self._count_shoulder_press(landmarks, angles)
+            elif exercise == "jump_rope":
+                return self._count_jump_rope(landmarks, confidence)
             elif exercise in ("jumping_jacks", "high_knees", "russian_twists", "plank"):
                 return self._count_time_based(exercise, confidence)
             else:
                 return self.rep_counts[exercise], True, "Good form"
         except Exception as exc:
-            print(f"[ExerciseCounter.count_reps] {exc}")
+            print(f"[ExerciseCounter._count_reps] {exc}")
             return self.rep_counts.get(exercise, 0), False, "Processing..."
 
     def _count_squats(self, landmarks, angles, confidence=0.0):
@@ -424,6 +435,68 @@ class ExerciseCounter:
         feedback = "Hold steady!" if exercise == "plank" else "Good rhythm!"
         return self.rep_counts[exercise], True, feedback
 
+    def _count_jump_rope(self, landmarks, confidence):
+        if confidence < 0.55:
+            return self.rep_counts.get('jump_rope', 0), False, "Keep jumping"
+
+        if not landmarks or len(landmarks) < 17:
+            return self.rep_counts.get('jump_rope', 0), False, "Stand in frame"
+
+        if 'jump_rope' not in self.rep_counts:
+            self.rep_counts['jump_rope'] = 0
+
+        # Get wrist positions
+        left_wrist = landmarks[15]
+        right_wrist = landmarks[16]
+        left_shoulder = landmarks[11]
+        right_shoulder = landmarks[12]
+
+        # Calculate wrist height relative to shoulder
+        # When jumping rope wrists rotate — they go above and below shoulder level
+        avg_wrist_y = (left_wrist['y'] + right_wrist['y']) / 2
+        avg_shoulder_y = (left_shoulder['y'] + right_shoulder['y']) / 2
+
+        # Wrist position relative to shoulder (negative = above shoulder)
+        wrist_relative = avg_wrist_y - avg_shoulder_y
+
+        # Store wrist position history
+        self.wrist_history.append(wrist_relative)
+        if len(self.wrist_history) > self.WRIST_HISTORY_SIZE:
+            self.wrist_history.pop(0)
+
+        if len(self.wrist_history) < 10:
+            return self.rep_counts['jump_rope'], False, "Keep jumping..."
+
+        # Detect wrist cycle using peak detection
+        # When wrists are at lowest point (highest y value) = one rotation complete
+        recent = self.wrist_history[-5:]
+        older = self.wrist_history[-10:-5]
+
+        recent_avg = sum(recent) / len(recent)
+        older_avg = sum(older) / len(older)
+
+        now = time.time()
+        too_soon = (now - self.last_jump_rope_count_time) < self.MIN_JUMP_ROPE_INTERVAL
+
+        # Count when wrist goes from high to low position (one rotation)
+        # wrist_relative increases (wrists moving down) = rope going over
+        if older_avg < recent_avg and not too_soon:
+            # Wrists moved downward — one rope rotation completed
+            wrist_movement = abs(recent_avg - older_avg)
+
+            if wrist_movement > 0.02:  # minimum movement threshold
+                self.rep_counts['jump_rope'] += 1
+                self.last_jump_rope_count_time = now
+                return self.rep_counts['jump_rope'], True, "Keep it up!"
+
+        # Estimate feedback based on wrist movement speed
+        if len(self.wrist_history) >= 10:
+            total_movement = sum(abs(self.wrist_history[i] - self.wrist_history[i-1]) 
+                                for i in range(1, len(self.wrist_history)))
+            if total_movement < 0.05:
+                return self.rep_counts['jump_rope'], False, "Move your wrists faster"
+
+        return self.rep_counts['jump_rope'], True, "Good rhythm!"
 
     def get_all_counts(self):
         return self.rep_counts.copy()
@@ -439,3 +512,5 @@ class ExerciseCounter:
         self.current_exercise_for_stage = None
         self.last_rep_time = time.time()
         self.stage_change_time = time.time()
+        self.wrist_history = []
+        self.jump_rope_peak_detected = False

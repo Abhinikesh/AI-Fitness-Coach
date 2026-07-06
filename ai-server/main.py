@@ -187,23 +187,23 @@ async def websocket_endpoint(websocket: WebSocket):
 
                     if landmarks:
                         logger.debug(f"[WS] Frame {frame_count}: Landmarks extracted successfully")
-                        result = counter.process_frame(landmarks, frame_count)
+                        exercise_result = counter.process_frame(landmarks, frame_count)
                         logger.info(
-                            f"[WS] Frame {frame_count}: Prediction made = '{result['exercise']}' "
-                            f"(confidence: {result['confidence']}) "
-                            f"usingTrainedModel: {result.get('usingTrainedModel', False)}"
+                            f"[WS] Frame {frame_count}: Prediction made = '{exercise_result['exercise']}' "
+                            f"(confidence: {exercise_result['confidence']}) "
+                            f"usingTrainedModel: {exercise_result.get('usingTrainedModel', False)}"
                         )
 
                         await manager.send_json(websocket, {
                             "type": "pose_result",
                             "landmarks": landmarks,
-                            "exercise": result["exercise"],
-                            "reps": result["reps"],
-                            "formFeedback": result["feedback"],
-                            "isCorrectForm": result["is_correct"],
-                            "confidence": result["confidence"],
-                            "usingTrainedModel": result.get("usingTrainedModel", False),
-                            "angles": result.get("angles", {}),
+                            "exercise": exercise_result["exercise"],
+                            "reps": exercise_result["reps"],
+                            "formFeedback": exercise_result["feedback"],
+                            "isCorrectForm": exercise_result["is_correct"],
+                            "confidence": exercise_result["confidence"],
+                            "usingTrainedModel": exercise_result.get("usingTrainedModel", False),
+                            "angles": exercise_result.get("angles", {}),
                             "sessionTime": time.time() - session_start,
                             "frameCount": frame_count,
                         })

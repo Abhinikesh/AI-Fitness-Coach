@@ -32,116 +32,20 @@ print("ARGUS — Model Training")
 print("=" * 60)
 
 # ─────────────────────────────────────────────────────────────
-# STEP 1: Load Dataset 1 — exercise_angles.csv (main dataset)
+# STEP 1: Load pre-cleaned training dataset
 # ─────────────────────────────────────────────────────────────
 print("\n[1/5] Loading datasets...")
 
-# This is the angle calculation method used in exercise_angles.csv
-# We must match this EXACTLY in feature_extractor.py
-# Angles: Shoulder, Elbow, Hip, Knee, Ankle (at joint, in degrees)
-# Ground angles: Shoulder, Elbow, Hip (angle to horizontal)
-
 rows = []
 
-# Load Dataset 1
-dataset1_path = 'data/exercise_angles.csv'
-if os.path.exists(dataset1_path):
-    df1 = pd.read_csv(dataset1_path)
-    print(f"  Dataset 1: {len(df1)} rows, exercises: {df1['Label'].unique().tolist()}")
-    
-    # Map exercise names to our app's exercise IDs
-    label_map_d1 = {
-        'Jumping Jacks': 'jumping_jacks',
-        'Squats': 'squats', 
-        'Push Ups': 'pushups',
-        'Pull ups': 'pullups',
-        'Russian twists': 'russian_twists'
-    }
-    
-    for _, row in df1.iterrows():
-        label = label_map_d1.get(row['Label'])
-        if label is None:
-            continue
-        rows.append({
-            'exercise': label,
-            'shoulder_angle': row['Shoulder_Angle'],
-            'elbow_angle': row['Elbow_Angle'],
-            'hip_angle': row['Hip_Angle'],
-            'knee_angle': row['Knee_Angle'],
-            'ankle_angle': row['Ankle_Angle'],
-            'shoulder_ground': row['Shoulder_Ground_Angle'],
-            'elbow_ground': row['Elbow_Ground_Angle'],
-            'hip_ground': row['Hip_Ground_Angle'],
-        })
-else:
-    print(f"  WARNING: {dataset1_path} not found — skipping dataset 1")
-
-# Load Dataset 2 — new angles.csv + labels.csv
-dataset2_angles = 'data/new_angles.csv'
-dataset2_labels = 'data/new_labels.csv'
-
-if os.path.exists(dataset2_angles) and os.path.exists(dataset2_labels):
-    df2_angles = pd.read_csv(dataset2_angles)
-    df2_labels = pd.read_csv(dataset2_labels)
-    df2 = pd.merge(df2_angles, df2_labels, on='pose_id')
-    print(f"  Dataset 2: {len(df2)} rows, poses: {df2['pose'].unique().tolist()}")
-    
-    # Map up/down phases to exercise names
-    # Remove _up/_down suffix to get base exercise
-    def get_exercise(pose):
-        base = pose.replace('_up', '').replace('_down', '')
-        mapping = {
-            'jumping_jacks': 'jumping_jacks',
-            'pushups': 'pushups',
-            'squats': 'squats',
-            'pullups': 'pullups',
-            'situp': 'sit_ups',
-        }
-        return mapping.get(base)
-    
-    # Column names in dataset 2 angles file
-    # right_elbow_right_shoulder_right_hip = shoulder angle
-    # right_hip_right_knee_right_ankle = knee angle
-    # left_hip_left_knee_left_ankle = knee angle (left)
-    # right_wrist_right_elbow_right_shoulder = elbow angle
-    # left_wrist_left_elbow_left_shoulder = elbow angle (left)
-    
-    for _, row in df2.iterrows():
-        label = get_exercise(row['pose'])
-        if label is None:
-            continue
-        
-        # Average left and right sides for better robustness
-        shoulder_angle = (row['right_elbow_right_shoulder_right_hip'] + 
-                         row['left_elbow_left_shoulder_left_hip']) / 2
-        knee_angle = (row['right_hip_right_knee_right_ankle'] + 
-                     row['left_hip_left_knee_left_ankle']) / 2
-        elbow_angle = (row['right_wrist_right_elbow_right_shoulder'] + 
-                      row['left_wrist_left_elbow_left_shoulder']) / 2
-        hip_angle = row['right_knee_mid_hip_left_knee']
-        
-        rows.append({
-            'exercise': label,
-            'shoulder_angle': shoulder_angle,
-            'elbow_angle': elbow_angle,
-            'hip_angle': hip_angle,
-            'knee_angle': knee_angle,
-            'ankle_angle': 160.0,  # Not in this dataset, use neutral value
-            'shoulder_ground': 90.0,  # Not in this dataset
-            'elbow_ground': 90.0,
-            'hip_ground': 90.0,
-        })
-else:
-    print(f"  INFO: Dataset 2 not found at {dataset2_angles} — using only dataset 1")
-    print(f"  To use dataset 2: rename your files to data/new_angles.csv and data/new_labels.csv")
-
-# Load image-extracted data
-image_csv = 'data/image_angles_extracted.csv'
-if os.path.exists(image_csv):
-    df_img = pd.read_csv(image_csv)
-    print(f"  Image dataset: {len(df_img)} rows")
-    print(f"  {df_img['Label'].value_counts().to_dict()}")
-    for _, row in df_img.iterrows():
+# Check if cleaned data exists — use it if available
+cleaned_path = 'data/cleaned_training_data.csv'
+if os.path.exists(cleaned_path):
+    print("Using pre-cleaned dataset...")
+    df_clean = pd.read_csv(cleaned_path)
+    print(f"Loaded {len(df_clean)} rows")
+    print(df_clean['Label'].value_counts().to_string())
+    for _, row in df_clean.iterrows():
         rows.append({
             'exercise': row['Label'],
             'shoulder_angle': row['shoulder_angle'],
@@ -149,32 +53,13 @@ if os.path.exists(image_csv):
             'hip_angle': row['hip_angle'],
             'knee_angle': row['knee_angle'],
             'ankle_angle': row['ankle_angle'],
-            'shoulder_ground': row['shoulder_ground'],
-            'elbow_ground': row['elbow_ground'],
-            'hip_ground': row['hip_ground'],
+            'shoulder_ground': row.get('shoulder_ground', 90.0),
+            'elbow_ground': row.get('elbow_ground', 90.0),
+            'hip_ground': row.get('hip_ground', 90.0),
         })
-
-# Load video-extracted data
-video_csv = 'data/video_angles_extracted.csv'
-if os.path.exists(video_csv):
-    df_video = pd.read_csv(video_csv)
-    print(f"  Video dataset: {len(df_video)} rows")
-    print(f"  {df_video['Label'].value_counts().to_dict()}")
-    for _, row in df_video.iterrows():
-        rows.append({
-            'exercise': row['Label'],
-            'shoulder_angle': row['shoulder_angle'],
-            'elbow_angle': row['elbow_angle'],
-            'hip_angle': row['hip_angle'],
-            'knee_angle': row['knee_angle'],
-            'ankle_angle': row['ankle_angle'],
-            'shoulder_ground': row['shoulder_ground'],
-            'elbow_ground': row['elbow_ground'],
-            'hip_ground': row['hip_ground'],
-        })
-
-if len(rows) == 0:
-    print("\nERROR: No data loaded. Make sure data/exercise_angles.csv exists.")
+else:
+    print("No cleaned data found.")
+    print("Run: python clean_and_process_data.py first")
     exit(1)
 
 df = pd.DataFrame(rows)

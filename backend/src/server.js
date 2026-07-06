@@ -23,7 +23,26 @@ app.use(helmet())
 // ── CORS ─────────────────────────────────────────────────────
 app.use(
   cors({
-    origin:      process.env.FRONTEND_URL || 'http://localhost:5173',
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps, curl)
+      if (!origin) return callback(null, true)
+      
+      // Allow localhost or 127.0.0.1 on any port
+      if (
+        origin.startsWith('http://localhost:') || 
+        origin.startsWith('http://127.0.0.1:')
+      ) {
+        return callback(null, true)
+      }
+      
+      // Fallback to configured FRONTEND_URL
+      const allowed = process.env.FRONTEND_URL || 'http://localhost:5173'
+      if (origin === allowed) {
+        return callback(null, true)
+      }
+      
+      callback(new Error('Not allowed by CORS'))
+    },
     credentials: true,
     methods:     ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
