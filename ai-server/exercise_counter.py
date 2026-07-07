@@ -89,8 +89,8 @@ class ExerciseCounter:
                         # Pushups and Planks must have horizontal torso orientation
                         if abs(shoulder_y - hip_y) > 0.25:
                             is_valid = False
-                    elif pred_exercise in ("squats", "jumping_jacks", "pullups", "bicep_curls", "shoulder_press", "jump_rope"):
-                        # Squats, jacks, pullups, curls, press, and jump rope must be vertical torso orientation
+                    elif pred_exercise in ("squats", "jumping_jacks", "pullups", "bicep_curls", "jump_rope"):
+                        # Squats, jacks, pullups, curls, and jump rope must be vertical torso orientation
                         if abs(shoulder_y - hip_y) < 0.18:
                             is_valid = False
                 except (IndexError, KeyError):
@@ -260,12 +260,12 @@ class ExerciseCounter:
                 return self._count_pullups(landmarks, angles)
             elif exercise == "bicep_curls":
                 return self._count_bicep_curls(landmarks, angles)
-            elif exercise == "shoulder_press":
-                return self._count_shoulder_press(landmarks, angles)
             elif exercise == "jump_rope":
                 return self._count_jump_rope(landmarks, confidence)
             elif exercise in ("jumping_jacks", "high_knees", "russian_twists", "plank"):
                 return self._count_time_based(exercise, confidence)
+            elif exercise == "rotating_toe_touches":
+                return self._count_rotating_toe_touches()
             else:
                 return self.rep_counts[exercise], True, "Good form"
         except Exception as exc:
@@ -405,35 +405,18 @@ class ExerciseCounter:
 
         return self.rep_counts[exercise], True, feedback
 
-    def _count_shoulder_press(self, landmarks, angles):
-        exercise = "shoulder_press"
-        if exercise != self.current_exercise_for_stage:
-            self.stage = None
-            self.current_exercise_for_stage = exercise
+    def _count_rotating_toe_touches(self):
+        exercise = "rotating_toe_touches"
+        if exercise not in self.rep_counts:
+            self.rep_counts[exercise] = 0
 
-        angle = angles.get("elbow_angle", 180.0)
         now = time.time()
-
-        if angle < 85 and self.stage != "down":
-            self.stage = "down"
-            self.stage_change_time = now
-
-        if angle > 150 and self.stage == "down":
-            rep_duration = now - self.stage_change_time
-            if rep_duration >= self.MIN_REP_DURATION:
-                self.stage = "up"
-                self.last_rep_time = now
-                self.rep_counts[exercise] += 1
-                return self.rep_counts[exercise], True, "Great press!"
-            else:
-                return self.rep_counts[exercise], False, "Slower — control the movement"
-
-        if self.stage == "down":
-            feedback = "Press overhead!"
-        else:
-            feedback = "Lower weights to shoulders"
-
-        return self.rep_counts[exercise], True, feedback
+        too_soon = (now - self.last_rep_time) < 1.0
+        if not too_soon:
+            self.rep_counts[exercise] += 1
+            self.last_rep_time = now
+            return self.rep_counts[exercise], True, "Good rotation! Keep going"
+        return self.rep_counts.get(exercise, 0), True, "Rotate and reach!"
 
     def _count_time_based(self, exercise, confidence=0.0):
         # Don't count time-based reps if confidence is too low

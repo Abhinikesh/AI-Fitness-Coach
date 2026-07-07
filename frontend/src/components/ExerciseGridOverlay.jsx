@@ -2,118 +2,114 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import AnimatedExerciseBox from './AnimatedExerciseBox'
+import { EXERCISE_DATA } from '../utils/exerciseData'
 
 /**
- * ExerciseGridOverlay renders 20 exercise cards as an overlay inside the webcam card.
+ * ExerciseGridOverlay renders 14 exercise cards as an overlay inside the webcam card.
  *
- * Left zone: Column 1 and Column 2 interleaved in row order.
- * Right zone: Column 3 and Column 4 interleaved in row order.
+ * Left zone  (7): pushups, squats, jumping_jacks, mountain_climbers | high_knees, lunges, plank
+ * Right zone (7): pullups, bicep_curls, russian_twists, leg_raises   | crunches, jump_rope, rotating_toe_touches
  *
  * Props:
- *   activeExercises — array of { exerciseId, reps, isActive }
+ *   activeExercises — array of { exerciseId, reps, isActive, timerSeconds?, jumpCount? }
  *   containerRef    — React ref to the webcam card container
  */
 export default function ExerciseGridOverlay({ activeExercises = [], containerRef }) {
-  // Left zone interleaved exercises
-  const leftZoneIds = [
-    'pushups',          'squats',
-    'jumping_jacks',    'burpees',
-    'mountain_climbers', 'high_knees',
-    'plank',            'lunges',
-    'sit_ups',          'crunches'
-  ]
+  // Left side — inner column 1 (4 items) and column 2 (3 items)
+  const leftCol1 = ['pushups', 'squats', 'jumping_jacks', 'mountain_climbers']
+  const leftCol2 = ['high_knees', 'lunges', 'plank']
 
-  // Right zone interleaved exercises
-  const rightZoneIds = [
-    'jump_rope',      'pullups',
-    'bicep_curls',    'shoulder_press',
-    'dumbbell_rows',  'lateral_raises',
-    'leg_raises',     'bicycle_crunches',
-    'russian_twists', 'glute_bridges'
-  ]
+  // Right side — inner column 1 (4 items) and column 2 (3 items)
+  const rightCol1 = ['pullups', 'bicep_curls', 'russian_twists', 'leg_raises']
+  const rightCol2 = ['crunches', 'jump_rope', 'rotating_toe_touches']
 
   const getExerciseStatus = (exerciseId) => {
     const found = activeExercises.find((ae) => ae.exerciseId === exerciseId)
     return {
-      reps: found ? found.reps : 0,
-      isActive: found ? found.isActive : false,
+      reps:         found ? found.reps         : 0,
+      isActive:     found ? found.isActive     : false,
+      timerSeconds: found ? (found.timerSeconds ?? null) : null,
+      jumpCount:    found ? (found.jumpCount    ?? null) : null,
     }
   }
+
+  const renderColumn = (ids, colIndex) =>
+    ids.map((id, rowIndex) => {
+      const { reps, isActive, timerSeconds, jumpCount } = getExerciseStatus(id)
+      return (
+        <AnimatedExerciseBox
+          key={id}
+          exerciseId={id}
+          reps={reps}
+          isActive={isActive}
+          timerSeconds={timerSeconds}
+          jumpCount={jumpCount}
+          position={{ row: rowIndex, col: colIndex }}
+          animatedMediaUrl={EXERCISE_DATA[id]?.animatedMediaUrl || null}
+        />
+      )
+    })
 
   return (
     <div
       style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        pointerEvents: 'none', // Allow clicks to pass through to webcam
-        zIndex: 10,            // Below overlays (status/badges = 20)
+        position:      'absolute',
+        top:           0,
+        left:          0,
+        right:         0,
+        bottom:        0,
+        pointerEvents: 'none',
+        zIndex:        10,
       }}
     >
       <motion.div layout style={{ position: 'relative', width: '100%', height: '100%' }}>
-        {/* LEFT ZONE: Left 2 columns x 5 rows */}
+
+        {/* ── LEFT ZONE: 2 sub-columns ── */}
         <div
           style={{
             position: 'absolute',
-            left: 8,
-            top: 72,
-            bottom: 72,
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, 150px)',
-            gap: 6,
-            alignContent: 'start',
-            boxSizing: 'border-box',
-            overflow: 'hidden',
+            left:     8,
+            top:      72,
+            bottom:   72,
+            display:  'flex',
+            flexDirection: 'row',
+            gap:      6,
+            alignItems: 'flex-start',
           }}
         >
-          {leftZoneIds.map((id, index) => {
-            const { reps, isActive } = getExerciseStatus(id)
-            const row = Math.floor(index / 2)
-            const col = index % 2
-            return (
-              <AnimatedExerciseBox
-                key={id}
-                exerciseId={id}
-                reps={reps}
-                isActive={isActive}
-                position={{ row, col }}
-              />
-            )
-          })}
+          {/* Left col 1 — 4 items */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {renderColumn(leftCol1, 0)}
+          </div>
+          {/* Left col 2 — 3 items (inner, starts halfway down col 1 box 1) */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 90 }}>
+            {renderColumn(leftCol2, 1)}
+          </div>
         </div>
 
-        {/* RIGHT ZONE: Right 2 columns x 5 rows */}
+        {/* ── RIGHT ZONE: 2 sub-columns ── */}
         <div
           style={{
             position: 'absolute',
-            right: 8,
-            top: 72,
-            bottom: 72,
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, 150px)',
-            gap: 6,
-            alignContent: 'start',
-            boxSizing: 'border-box',
-            overflow: 'hidden',
+            right:    8,
+            top:      72,
+            bottom:   72,
+            display:  'flex',
+            flexDirection: 'row',
+            gap:      6,
+            alignItems: 'flex-start',
           }}
         >
-          {rightZoneIds.map((id, index) => {
-            const { reps, isActive } = getExerciseStatus(id)
-            const row = Math.floor(index / 2)
-            const col = index % 2
-            return (
-              <AnimatedExerciseBox
-                key={id}
-                exerciseId={id}
-                reps={reps}
-                isActive={isActive}
-                position={{ row, col }}
-              />
-            )
-          })}
+          {/* Right col 1 — 3 items (inner, starts halfway down outer col box 1) */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 90 }}>
+            {renderColumn(rightCol2, 1)}
+          </div>
+          {/* Right col 2 — 4 items (outer, at screen edge) */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {renderColumn(rightCol1, 0)}
+          </div>
         </div>
+
       </motion.div>
     </div>
   )

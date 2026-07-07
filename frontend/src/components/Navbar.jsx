@@ -1,7 +1,7 @@
 // frontend/src/components/Navbar.jsx
 import React, { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Dumbbell, ChevronDown, LayoutDashboard, LogOut } from 'lucide-react'
+import { Dumbbell, ChevronDown, LayoutDashboard, LogOut, BarChart2 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 
@@ -179,8 +179,44 @@ export default function Navbar({
         </span>
       </div>
 
-      {/* ── RIGHT: Audio control + user avatar + dropdown ─────── */}
+      {/* ── RIGHT: Progress button + Audio control + user avatar + dropdown ───── */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+
+        {/* Progress / Dashboard button — always visible */}
+        <button
+          id="navbar-progress-btn"
+          onClick={() => navigate('/dashboard')}
+          aria-label="View Progress"
+          style={{
+            display:      'flex',
+            alignItems:   'center',
+            gap:          6,
+            background:   'none',
+            border:       '1.5px solid #E8E0D8',
+            borderRadius: 10,
+            padding:      '6px 12px',
+            cursor:       'pointer',
+            fontSize:     13,
+            fontWeight:   600,
+            color:        '#555555',
+            fontFamily:   'Inter, sans-serif',
+            transition:   'background 0.15s, border-color 0.15s, color 0.15s',
+            whiteSpace:   'nowrap',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background    = '#F5F0EA'
+            e.currentTarget.style.borderColor   = '#C8B89A'
+            e.currentTarget.style.color         = '#1A1A1A'
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background    = 'none'
+            e.currentTarget.style.borderColor   = '#E8E0D8'
+            e.currentTarget.style.color         = '#555555'
+          }}
+        >
+          <BarChart2 size={15} strokeWidth={2} />
+          Progress
+        </button>
 
         {/* Audio coach toggle — always visible */}
         <AudioControl
@@ -323,7 +359,7 @@ export default function Navbar({
                     onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
                   >
                     <LayoutDashboard size={16} color="#888" strokeWidth={1.8} />
-                    Dashboard
+                    Progress
                   </button>
 
                   {/* Sign Out */}

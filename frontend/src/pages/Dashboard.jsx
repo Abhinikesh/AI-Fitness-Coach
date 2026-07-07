@@ -210,28 +210,67 @@ export default function Dashboard() {
       <main style={{ flex: 1, padding: 24, maxWidth: 1100, width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
         
         {/* Header Block */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 16,
-            marginBottom: 32,
-          }}
-        >
-          <div>
-            <h1 style={{ fontSize: 28, fontWeight: 800, color: '#1A1A1A', margin: 0 }}>
-              Your Progress
-            </h1>
-            <p style={{ fontSize: 14, color: '#888888', margin: '4px 0 0 0' }}>
-              Track your fitness journey over time
-            </p>
+        <div style={{ marginBottom: 32 }}>
+
+          {/* Back button row */}
+          <button
+            id="dashboard-back-btn"
+            onClick={() => navigate('/')}
+            aria-label="Back to Training"
+            style={{
+              display:      'inline-flex',
+              alignItems:   'center',
+              gap:          6,
+              background:   'none',
+              border:       '1.5px solid #E8E0D8',
+              borderRadius: 10,
+              padding:      '6px 14px',
+              cursor:       'pointer',
+              fontSize:     13,
+              fontWeight:   600,
+              color:        '#666666',
+              fontFamily:   'Inter, sans-serif',
+              marginBottom: 20,
+              transition:   'background 0.15s, border-color 0.15s, color 0.15s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background  = '#F5F0EA'
+              e.currentTarget.style.borderColor = '#C8B89A'
+              e.currentTarget.style.color       = '#1A1A1A'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background  = 'none'
+              e.currentTarget.style.borderColor = '#E8E0D8'
+              e.currentTarget.style.color       = '#666666'
+            }}
+          >
+            <ChevronLeft size={15} strokeWidth={2.2} />
+            Back to Training
+          </button>
+
+          {/* Title + filter row */}
+          <div
+            style={{
+              display:        'flex',
+              justifyContent: 'space-between',
+              alignItems:     'center',
+              flexWrap:       'wrap',
+              gap:            16,
+            }}
+          >
+            <div>
+              <h1 style={{ fontSize: 28, fontWeight: 800, color: '#1A1A1A', margin: 0 }}>
+                Your Progress
+              </h1>
+              <p style={{ fontSize: 14, color: '#888888', margin: '4px 0 0 0' }}>
+                Track your fitness journey over time
+              </p>
+            </div>
+            
+            {!hasNoSessions && (
+              <PeriodFilter selected={period} onChange={setPeriod} />
+            )}
           </div>
-          
-          {!hasNoSessions && (
-            <PeriodFilter selected={period} onChange={setPeriod} />
-          )}
         </div>
 
         {hasNoSessions ? (
@@ -282,7 +321,7 @@ export default function Dashboard() {
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                gap: 20,
+                gap: 16,
                 marginBottom: 32,
               }}
             >
@@ -290,12 +329,14 @@ export default function Dashboard() {
                 label="Total Sessions"
                 value={stats.totalSessions}
                 icon={Activity}
+                accent="#E8825A"
                 delay={0}
               />
               <StatCard
                 label="Total Reps"
                 value={stats.totalReps}
                 icon={TrendingUp}
+                accent="#4CAF7D"
                 delay={0.08}
               />
               <StatCard
@@ -303,12 +344,14 @@ export default function Dashboard() {
                 value={stats.totalMinutes}
                 suffix="min"
                 icon={Clock}
+                accent="#7C6AF5"
                 delay={0.16}
               />
               <StatCard
                 label="Best Exercise"
                 value={EXERCISE_DATA[stats.mostPerformedExercise]?.name || '—'}
                 icon={Award}
+                accent="#E8825A"
                 delay={0.24}
               />
             </div>
@@ -327,15 +370,32 @@ export default function Dashboard() {
             </div>
 
             {/* Personal Bests Grid */}
-            <div style={{ marginBottom: 40 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 700, color: '#1A1A1A', marginBottom: 16, marginTop: 0 }}>
-                Personal Bests
-              </h2>
+            <div
+              style={{
+                background:    'white',
+                borderRadius:  18,
+                padding:       '22px 22px 24px',
+                boxShadow:     '0 2px 16px rgba(0,0,0,0.06)',
+                marginBottom:  28,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
+                <span style={{
+                  width: 10, height: 10, borderRadius: '50%',
+                  background: '#E8825A', display: 'inline-block', flexShrink: 0,
+                }} />
+                <h2 style={{
+                  fontSize: 17, fontWeight: 800, color: '#1A1A1A',
+                  margin: 0, letterSpacing: '-0.01em',
+                }}>
+                  Personal Bests
+                </h2>
+              </div>
               {activeBests.length > 0 ? (
                 <div
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))',
                     gap: 12,
                   }}
                 >
@@ -348,21 +408,36 @@ export default function Dashboard() {
                   ))}
                 </div>
               ) : (
-                <div style={{ background: 'white', borderRadius: 16, border: '1px solid #F0E8DC', padding: 20 }}>
-                  <EmptyState
-                    icon={Dumbbell}
-                    title="No personal bests yet"
-                    description="Complete exercises in your sessions to set personal bests."
-                  />
-                </div>
+                <EmptyState
+                  icon={Dumbbell}
+                  title="No personal bests yet"
+                  description="Complete exercises in your sessions to set personal bests."
+                />
               )}
             </div>
 
             {/* Recent Sessions */}
-            <div style={{ marginBottom: 40 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 700, color: '#1A1A1A', marginBottom: 16, marginTop: 0 }}>
-                Recent Sessions
-              </h2>
+            <div
+              style={{
+                background:    'white',
+                borderRadius:  18,
+                padding:       '22px 22px 24px',
+                boxShadow:     '0 2px 16px rgba(0,0,0,0.06)',
+                marginBottom:  40,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
+                <span style={{
+                  width: 10, height: 10, borderRadius: '50%',
+                  background: '#4CAF7D', display: 'inline-block', flexShrink: 0,
+                }} />
+                <h2 style={{
+                  fontSize: 17, fontWeight: 800, color: '#1A1A1A',
+                  margin: 0, letterSpacing: '-0.01em',
+                }}>
+                  Recent Sessions
+                </h2>
+              </div>
               {history.length > 0 ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {history.map((session) => (
@@ -379,31 +454,32 @@ export default function Dashboard() {
                   {totalPages > 1 && (
                     <div
                       style={{
-                        display: 'flex',
-                        alignItems: 'center',
+                        display:        'flex',
+                        alignItems:     'center',
                         justifyContent: 'center',
-                        gap: 16,
-                        marginTop: 16,
+                        gap:            12,
+                        marginTop:      16,
                       }}
                     >
                       <button
                         disabled={historyPage === 1}
                         onClick={() => setHistoryPage(prev => Math.max(1, prev - 1))}
                         style={{
-                          background: 'white',
-                          border: '1px solid #F0E8DC',
-                          borderRadius: '50%',
-                          width: 36,
-                          height: 36,
-                          display: 'flex',
-                          alignItems: 'center',
+                          background:   historyPage === 1 ? '#F5F5F5' : 'white',
+                          border:       '1.5px solid #E8E0D8',
+                          borderRadius: 9999,
+                          width:        34,
+                          height:       34,
+                          display:      'flex',
+                          alignItems:   'center',
                           justifyContent: 'center',
-                          cursor: historyPage === 1 ? 'default' : 'pointer',
-                          opacity: historyPage === 1 ? 0.4 : 1,
-                          color: '#555',
+                          cursor:       historyPage === 1 ? 'default' : 'pointer',
+                          opacity:      historyPage === 1 ? 0.4 : 1,
+                          color:        '#555',
+                          transition:   'background 0.15s',
                         }}
                       >
-                        <ChevronLeft size={18} />
+                        <ChevronLeft size={17} />
                       </button>
                       <span style={{ fontSize: 13, color: '#555', fontWeight: 600 }}>
                         Page {historyPage} of {totalPages}
@@ -412,32 +488,31 @@ export default function Dashboard() {
                         disabled={historyPage === totalPages}
                         onClick={() => setHistoryPage(prev => Math.min(totalPages, prev + 1))}
                         style={{
-                          background: 'white',
-                          border: '1px solid #F0E8DC',
-                          borderRadius: '50%',
-                          width: 36,
-                          height: 36,
-                          display: 'flex',
-                          alignItems: 'center',
+                          background:   historyPage === totalPages ? '#F5F5F5' : 'white',
+                          border:       '1.5px solid #E8E0D8',
+                          borderRadius: 9999,
+                          width:        34,
+                          height:       34,
+                          display:      'flex',
+                          alignItems:   'center',
                           justifyContent: 'center',
-                          cursor: historyPage === totalPages ? 'default' : 'pointer',
-                          opacity: historyPage === totalPages ? 0.4 : 1,
-                          color: '#555',
+                          cursor:       historyPage === totalPages ? 'default' : 'pointer',
+                          opacity:      historyPage === totalPages ? 0.4 : 1,
+                          color:        '#555',
+                          transition:   'background 0.15s',
                         }}
                       >
-                        <ChevronRight size={18} />
+                        <ChevronRight size={17} />
                       </button>
                     </div>
                   )}
                 </div>
               ) : (
-                <div style={{ background: 'white', borderRadius: 16, border: '1px solid #F0E8DC', padding: 20 }}>
-                  <EmptyState
-                    icon={Activity}
-                    title="No sessions history"
-                    description="Workout sessions you save will appear here."
-                  />
-                </div>
+                <EmptyState
+                  icon={Activity}
+                  title="No sessions history"
+                  description="Workout sessions you save will appear here."
+                />
               )}
             </div>
           </>

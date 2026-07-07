@@ -4,38 +4,20 @@
 const mongoose = require('mongoose')
 
 const personalBestsDefault = {
-  pushups:          0,
-  squats:           0,
-  jumping_jacks:    0,
-  lunges:           0,
-  burpees:          0,
-  mountain_climbers: 0,
-  plank:            0,
-  sit_ups:          0,
-  crunches:         0,
-  leg_raises:       0,
-  tricep_dips:      0,
-  bicep_curls:      0,
-  shoulder_press:   0,
-  lateral_raises:   0,
-  front_raises:     0,
-  high_knees:       0,
-  butt_kicks:       0,
-  jump_rope:        0,
-  box_jumps:        0,
-  step_ups:         0,
-  wall_sit:         0,
-  glute_bridges:    0,
-  donkey_kicks:     0,
-  fire_hydrants:    0,
-  superman:         0,
-  bird_dog:         0,
-  side_plank:       0,
-  russian_twists:   0,
-  bicycle_crunches: 0,
-  flutter_kicks:    0,
-  twisters:         0,
-  dumbbell_rows:    0,
+  pushups:               0,   // reps
+  squats:                0,   // reps
+  jumping_jacks:         0,   // reps
+  mountain_climbers:     0,   // reps
+  high_knees:            0,   // reps
+  lunges:                0,   // reps
+  plank:                 0,   // ⏱ SECONDS (timer exercise — NOT reps)
+  pullups:               0,   // reps
+  bicep_curls:           0,   // reps
+  russian_twists:        0,   // reps
+  leg_raises:            0,   // reps
+  crunches:              0,   // reps
+  jump_rope:             0,   // ⏱ SECONDS elapsed (timer+count exercise — jump count is NOT stored separately)
+  rotating_toe_touches:  0,   // reps
 }
 
 const userSchema = new mongoose.Schema(
