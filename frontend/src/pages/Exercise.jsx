@@ -285,6 +285,7 @@ export default function Exercise() {
     totalReps,
     exerciseCount,
     addRep,
+    updateTimerExercise,
     resetSession,
   } = useExerciseState()
 
@@ -333,6 +334,21 @@ export default function Exercise() {
         drawPose(data.landmarks)
       }
 
+      // ── Timer exercise branch ─────────────────────────────
+      if (data.exercise && data.isTimerExercise) {
+        updateTimerExercise(
+          data.exercise,
+          data.reps,           // server sends elapsed seconds as `reps` for timers
+          data.jumpCount ?? null
+        )
+        resetIdleTimer()
+        if (data.feedback) {
+          setFormFeedback(data.feedback)
+        }
+        setUsingTrainedModel(data.usingTrainedModel || false)
+        return
+      }
+
       // Additive rep sync
       if (data.exercise && typeof data.reps === 'number' && data.reps > 0) {
         const prevCount = serverRepCounts.current[data.exercise] ?? 0
@@ -372,7 +388,8 @@ export default function Exercise() {
     if (data.type === 'error') {
       console.error('[Exercise] AI server error:', data.message)
     }
-  }, [drawPose, addRep, audioCoach, resetIdleTimer, setUsingTrainedModel])
+  }, [drawPose, addRep, updateTimerExercise, audioCoach, resetIdleTimer, setUsingTrainedModel])
+
 
   // ── WebSocket hook ────────────────────────────────────────
   const {

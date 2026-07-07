@@ -1,5 +1,6 @@
 // frontend/src/hooks/useAudioCoach.js
 import { useState, useRef, useCallback, useEffect } from 'react'
+import api from '../utils/api'
 
 // ── Milestone rep counts that trigger compliments ─────────────
 const MILESTONES = [5, 10, 15, 20, 25, 30, 40, 50]
@@ -70,6 +71,36 @@ export default function useAudioCoach() {
   const lastIdlePromptTime      = useRef(0)
   const sessionStartAnnounced   = useRef(false)
   const repMilestonesSpoken     = useRef({})   // { "pushups_10": true, … }
+  const aiMessageCache          = useRef({})   // { [messageType]: { text, timestamp, contextKey } }
+
+  const generateAIMessage = useCallback(async (messageType, context = {}) => {
+    const cacheKey = messageType
+    const contextKey = JSON.stringify(context)
+    const cached = aiMessageCache.current[cacheKey]
+
+    if (cached && Date.now() - cached.timestamp < 30000 && cached.contextKey === contextKey) {
+      return cached.text
+    }
+
+    try {
+      const response = await api.post('/api/coach/message', {
+        messageType,
+        ...context
+      })
+      if (response.data.success && response.data.message) {
+        const text = response.data.message
+        aiMessageCache.current[cacheKey] = {
+          text,
+          timestamp: Date.now(),
+          contextKey
+        }
+        return text
+      }
+      return null
+    } catch (error) {
+      return null // Fallback to hardcoded
+    }
+  }, [])
 
   // ── Prefer a natural English voice ───────────────────────────
   const pickVoice = useCallback(() => {
@@ -159,60 +190,126 @@ export default function useAudioCoach() {
   }, [])
 
   // ── Session start ─────────────────────────────────────────────
-  const announceSessionStart = useCallback(() => {
+  const announceSessionStart = useCallback(async () => {
     if (sessionStartAnnounced.current) return
     sessionStartAnnounced.current = true
+
+    const aiMessage = await generateAIMessage('start', {})
+    if (aiMessage) {
+      speak(aiMessage, 'high')
+      return
+    }
     speak(pickRandom(SESSION_START_MESSAGES), 'high')
-  }, [speak])
+  }, [speak, generateAIMessage])
 
   // ── Session end ───────────────────────────────────────────────
-  const announceSessionEnd = useCallback((stats = {}) => {
+  const announceSessionEnd = useCallback(async (stats = {}) => {
     const { totalReps = 0, exerciseCount = 0, duration = 0 } = stats
     const mins = Math.max(1, Math.round(duration / 60))
+
+    const aiMessage = await generateAIMessage('end', {
+      totalReps,
+      exerciseCount,
+      sessionMinutes: mins
+    })
+    if (aiMessage) {
+      speak(aiMessage, 'high')
+      sessionStartAnnounced.current = false
+      repMilestonesSpoken.current   = {}
+      return
+    }
+
     const msg  = `Great session! You completed ${totalReps} reps across ${exerciseCount} exercises in ${mins} minute${mins !== 1 ? 's' : ''}. Well done!`
     speak(msg, 'high')
     sessionStartAnnounced.current = false
     repMilestonesSpoken.current   = {}
-  }, [speak])
+  }, [speak, generateAIMessage])
 
   // ── Rep milestone ─────────────────────────────────────────────
-  const checkRepMilestone = useCallback((exerciseId, exerciseName, repCount) => {
+  const checkRepMilestone = useCallback(async (exerciseId, exerciseName, repCount) => {
     if (!MILESTONES.includes(repCount)) return
     const key = `${exerciseId}_${repCount}`
     if (repMilestonesSpoken.current[key]) return
     repMilestonesSpoken.current[key] = true
+
+    const aiMilestones = [10, 20, 30, 50]
+    if (aiMilestones.includes(repCount)) {
+      const aiMessage = await generateAIMessage('milestone', {
+        exerciseName: exerciseName ?? exerciseId,
+        repCount
+      })
+      if (aiMessage) {
+        speak(aiMessage, 'normal')
+        return
+      }
+    }
+
     speak(milestoneCompliment(repCount, exerciseName ?? exerciseId), 'normal')
-  }, [speak])
+  }, [speak, generateAIMessage])
 
   // ── Form correction (throttled to 4s) ────────────────────────
-  const giveFormCorrection = useCallback((feedbackText) => {
+  const giveFormCorrection = useCallback(async (feedbackText) => {
     if (!feedbackText) return
     const now = Date.now()
     if (now - lastFormCorrectionTime.current < 4_000) return
     lastFormCorrectionTime.current = now
+
+    const aiMessage = await generateAIMessage('correction', {
+      formFeedback: feedbackText
+    })
+    if (aiMessage) {
+      speak(aiMessage, 'normal')
+      return
+    }
+
     speak(feedbackText, 'normal')
-  }, [speak])
+  }, [speak, generateAIMessage])
 
   // ── Rest suggestion (throttled to 60s) ───────────────────────
-  const suggestRest = useCallback((minutesElapsed) => {
+  const suggestRest = useCallback(async (minutesElapsed) => {
     const now = Date.now()
     if (now - lastRestReminderTime.current < 60_000) return
     lastRestReminderTime.current = now
+
+    const aiMessage = await generateAIMessage('rest', {
+      sessionMinutes: minutesElapsed
+    })
+    if (aiMessage) {
+      speak(aiMessage, 'normal')
+      return
+    }
+
     speak(pickRandom(REST_MESSAGES), 'normal')
-  }, [speak])
+  }, [speak, generateAIMessage])
 
   // ── Idle prompt (throttled to 15s) ───────────────────────────
-  const promptIdleUser = useCallback(() => {
+  const promptIdleUser = useCallback(async () => {
     const now = Date.now()
     if (now - lastIdlePromptTime.current < 15_000) return
     lastIdlePromptTime.current = now
+
+    const aiMessage = await generateAIMessage('idle', {})
+    if (aiMessage) {
+      speak(aiMessage, 'normal')
+      return
+    }
+
     speak(pickRandom(IDLE_MESSAGES), 'normal')
-  }, [speak])
+  }, [speak, generateAIMessage])
 
   // ── Exercise recommendation ───────────────────────────────────
-  const recommendExercise = useCallback((exerciseName, reason) => {
+  const recommendExercise = useCallback(async (exerciseName, reason) => {
+    const aiMessage = await generateAIMessage('recommendation', {
+      nextExercise: exerciseName,
+      muscleGroup: reason
+    })
+    if (aiMessage) {
+      speak(aiMessage, 'normal')
+      return
+    }
+
     speak(`How about trying ${exerciseName}? ${reason}`, 'normal')
-  }, [speak])
+  }, [speak, generateAIMessage])
 
   // ── Wait for voices to load (Chrome needs this) ───────────────
   useEffect(() => {

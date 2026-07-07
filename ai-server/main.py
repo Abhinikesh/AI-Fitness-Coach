@@ -199,7 +199,11 @@ async def websocket_endpoint(websocket: WebSocket):
                             "landmarks": landmarks,
                             "exercise": exercise_result["exercise"],
                             "reps": exercise_result["reps"],
+                            "isTimerExercise": exercise_result.get("isTimerExercise", False),
+                            "isTimerRunning": exercise_result.get("isTimerRunning", False),
+                            "jumpCount": exercise_result.get("jumpCount", None),
                             "formFeedback": exercise_result["feedback"],
+                            "feedback": exercise_result["feedback"],
                             "isCorrectForm": exercise_result["is_correct"],
                             "confidence": exercise_result["confidence"],
                             "usingTrainedModel": exercise_result.get("usingTrainedModel", False),
@@ -207,6 +211,7 @@ async def websocket_endpoint(websocket: WebSocket):
                             "sessionTime": time.time() - session_start,
                             "frameCount": frame_count,
                         })
+
                         logger.debug(f"[WS] Frame {frame_count}: Sent result to client")
                     else:
                         logger.debug(f"[WS] Frame {frame_count}: No landmarks detected")
@@ -232,23 +237,6 @@ async def websocket_endpoint(websocket: WebSocket):
                     logger.exception(f"[WS] Frame processing error on frame {frame_count}: {frame_err}")
                     continue
 
-            # Exercise Hint set
-            elif msg_type == "set_exercise_hint":
-                ex_id = data.get("exerciseId")
-                counter.set_exercise_hint(ex_id)
-                logger.info(f"[WS] Exercise hint set to: {ex_id}")
-                await manager.send_json(websocket, {
-                    "type": "hint_set",
-                    "exerciseId": ex_id
-                })
-
-            # Exercise Hint clear
-            elif msg_type == "clear_exercise_hint":
-                counter.clear_exercise_hint()
-                logger.info("[WS] Exercise hint cleared")
-                await manager.send_json(websocket, {
-                    "type": "hint_cleared"
-                })
 
             # Ping / pong
             elif msg_type == "ping":

@@ -134,17 +134,17 @@ Runs on **http://localhost:8000** (WebSocket: **ws://localhost:8000/ws**)
 | Part | Focus |
 |------|-------|
 | **Part 1** ✅ | Project structure & configuration |
-| Part 2 | Google Auth (Login page + JWT flow) |
-| Part 3 | Webcam feed & pose skeleton overlay |
-| Part 4 | Exercise selection UI |
-| Part 5 | MediaPipe pose detection on AI server |
-| Part 6 | Rep counting per exercise |
-| Part 7 | Slide-in counter boxes (Framer Motion) |
-| Part 8 | AI voice coaching |
-| Part 9 | Idle detection & exercise recommendations |
-| Part 10 | Dashboard & session history |
-| Part 11 | MongoDB data persistence |
-| Part 12 | Polish, testing & deployment |
+| **Part 2** ✅ | Google Auth (Login page + JWT flow) |
+| **Part 3** ✅ | Webcam feed & pose skeleton overlay |
+| **Part 4** ✅ | Exercise selection UI |
+| **Part 5** ✅ | MediaPipe pose detection on AI server |
+| **Part 6** ✅ | Rep counting per exercise |
+| **Part 7** ✅ | Slide-in counter boxes (Framer Motion) |
+| **Part 8** ✅ | AI voice coaching |
+| **Part 9** ✅ | Idle detection & exercise recommendations |
+| **Part 10** ✅ | Dashboard & session history |
+| **Part 11** ✅ | MongoDB data persistence |
+| **Part 12** ✅ | Polish, testing & deployment |
 
 ---
 

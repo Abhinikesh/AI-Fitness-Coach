@@ -9,6 +9,7 @@
   "num_features": 5,
   "classes": [
     "bicep_curls",
+    "jump_rope",
     "jumping_jacks",
     "plank",
     "pullups",
@@ -17,6 +18,6 @@
     "shoulder_press",
     "squats"
   ],
-  "accuracy": 0.9583843954248366,
-  "num_training_samples": 78336
+  "accuracy": 0.9604702922392103,
+  "num_training_samples": 82670
 }

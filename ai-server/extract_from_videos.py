@@ -96,6 +96,7 @@ EXERCISES = {
     'russian_twists':    'russian_twists',
     'plank':             'plank',
     'lateral_raises':    'lateral_raises',
+    'rope_skipping':     'jump_rope',
 }
 
 all_rows = []

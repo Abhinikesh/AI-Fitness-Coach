@@ -1,0 +1,16 @@
+{
+  "name": "argus-root",
+  "version": "1.0.0",
+  "description": "Argus — AI Exercise Observer Root Workspace",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend && cd ai-server && (python3 -m venv venv || python -m venv venv) && (source venv/bin/activate || source .venv/bin/activate || true) && pip install -r requirements.txt",
+    "start": "concurrently --kill-others \"npm run start:backend\" \"npm run start:frontend\" \"npm run start:ai\"",
+    "start:backend": "npm run dev --prefix backend",
+    "start:frontend": "npm run dev --prefix frontend",
+    "start:ai": "cd ai-server && (source venv/bin/activate || source .venv/bin/activate || venv\\Scripts\\activate || true) && python main.py"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

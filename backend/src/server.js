@@ -84,9 +84,11 @@ app.get('/api/health', (req, res) => {
 // ── API routes ───────────────────────────────────────────────
 const authRoutes    = require('./routes/authRoutes')
 const sessionRoutes = require('./routes/sessionRoutes')
+const coachRoutes   = require('./routes/coachRoutes')
 
 app.use('/api/auth',     authRoutes)
 app.use('/api/sessions', sessionRoutes)
+app.use('/api/coach',    coachRoutes)
 
 // ── 404 handler for unmatched API routes ──────────────────────
 app.use('/api/*', (req, res) => {

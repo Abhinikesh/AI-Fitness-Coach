@@ -5,15 +5,16 @@ import { useState, useMemo, useCallback } from 'react'
  * Custom hook for all exercise session state.
  *
  * Returns:
- *   activeExercises   — array of { exerciseId, reps, isActive }
- *   currentExerciseId — string | null
- *   totalReps         — number (memoized sum)
- *   exerciseCount     — number (unique exercises in session)
- *   addRep            — (exerciseId: string) => void
- *   startExercise     — (exerciseId: string) => void
- *   removeExercise    — (exerciseId: string) => void
- *   resetSession      — () => void
- *   getExerciseReps   — (exerciseId: string) => number
+ *   activeExercises      — array of { exerciseId, reps, isActive, timerSeconds?, jumpCount? }
+ *   currentExerciseId   — string | null
+ *   totalReps           — number (memoized sum)
+ *   exerciseCount       — number (unique exercises in session)
+ *   addRep              — (exerciseId: string) => void
+ *   updateTimerExercise — (exerciseId, timerSeconds, jumpCount?) => void
+ *   startExercise       — (exerciseId: string) => void
+ *   removeExercise      — (exerciseId: string) => void
+ *   resetSession        — () => void
+ *   getExerciseReps     — (exerciseId: string) => number
  */
 export default function useExerciseState() {
   const [activeExercises,   setActiveExercises]   = useState([])
@@ -49,6 +50,25 @@ export default function useExerciseState() {
     )
   }, [])
 
+  // ── updateTimerExercise ──────────────────────────────────────
+  /** Called every AI frame for timer exercises. Does NOT increment reps. */
+  const updateTimerExercise = useCallback((exerciseId, timerSeconds, jumpCount = null) => {
+    setActiveExercises((prev) => {
+      const exists = prev.some((e) => e.exerciseId === exerciseId)
+      if (!exists) {
+        return prev
+          .map((e) => ({ ...e, isActive: false }))
+          .concat({ exerciseId, reps: 0, isActive: true, timerSeconds, jumpCount })
+      }
+      return prev.map((e) =>
+        e.exerciseId === exerciseId
+          ? { ...e, isActive: true, timerSeconds, jumpCount }
+          : { ...e, isActive: false }
+      )
+    })
+    setCurrentExerciseId(exerciseId)
+  }, [])
+
   // ── removeExercise ────────────────────────────────────────────
   const removeExercise = useCallback((exerciseId) => {
     setActiveExercises((prev) => prev.filter((e) => e.exerciseId !== exerciseId))
@@ -81,6 +101,7 @@ export default function useExerciseState() {
     totalReps,
     exerciseCount,
     addRep,
+    updateTimerExercise,
     startExercise,
     removeExercise,
     resetSession,

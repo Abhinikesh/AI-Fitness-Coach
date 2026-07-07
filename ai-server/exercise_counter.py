@@ -36,7 +36,6 @@ class ExerciseCounter:
         self.frame_buffer = []        # last 10 frames of landmarks for movement detection
         self.confidence_history = []  # last 10 confidence scores for smoothing
         self.exercise_history = []    # last 10 predicted exercises for smoothing
-        self.hinted_exercise = None
         self.current_exercise_for_stage = None  # tracks which exercise owns current stage
         self.wrist_history = []  # stores last 20 wrist positions
         self.WRIST_HISTORY_SIZE = 20
@@ -44,12 +43,10 @@ class ExerciseCounter:
         self.last_jump_rope_count_time = time.time()
         self.MIN_JUMP_ROPE_INTERVAL = 0.3  # max 3 jumps per second
         self.last_landmarks = []
-
-    def set_exercise_hint(self, exercise_id):
-        self.hinted_exercise = exercise_id
-
-    def clear_exercise_hint(self):
-        self.hinted_exercise = None
+        # ── Timer exercise configuration ───────────────────────
+        self.TIMER_EXERCISES = ['plank', 'side_plank', 'wall_sit']
+        self.TIMER_AND_COUNT_EXERCISES = ['jump_rope']
+        self.exercise_timers = {}
 
     def process_frame(self, landmarks, frame_count):
         self.last_landmarks = landmarks
@@ -65,10 +62,7 @@ class ExerciseCounter:
         detected_exercise = None
         confidence = 0.0
 
-        if self.hinted_exercise:
-            detected_exercise = self.hinted_exercise
-            confidence = 0.95
-        elif self.model_loader.is_loaded:
+        if self.model_loader.is_loaded:
             feature_vector = angles_to_vector(angles)
             result = self.model_loader.predict(feature_vector)
             if result and result['confidence'] > 0.45:
@@ -95,8 +89,8 @@ class ExerciseCounter:
                         # Pushups and Planks must have horizontal torso orientation
                         if abs(shoulder_y - hip_y) > 0.25:
                             is_valid = False
-                    elif pred_exercise in ("squats", "jumping_jacks", "pullups", "bicep_curls", "shoulder_press"):
-                        # Squats, jacks, pullups, curls, and press must be vertical torso orientation
+                    elif pred_exercise in ("squats", "jumping_jacks", "pullups", "bicep_curls", "shoulder_press", "jump_rope"):
+                        # Squats, jacks, pullups, curls, press, and jump rope must be vertical torso orientation
                         if abs(shoulder_y - hip_y) < 0.18:
                             is_valid = False
                 except (IndexError, KeyError):
@@ -136,11 +130,8 @@ class ExerciseCounter:
         if self.current_exercise:
 
             # ── Movement threshold guard ───────────────────────
-            # Only count reps if the person is actually moving.
-            # Compare key-landmark positions between the oldest and
-            # newest frame in the buffer to get average displacement.
             if len(self.frame_buffer) >= 2:
-                key_indices = [11, 12, 23, 24, 25, 26, 15, 16]  # shoulders, hips, knees, wrists
+                key_indices = [11, 12, 23, 24, 25, 26, 15, 16]
                 old_frame = self.frame_buffer[0]
                 new_frame = self.frame_buffer[-1]
                 total_movement = 0.0
@@ -155,12 +146,41 @@ class ExerciseCounter:
                         pass
                 avg_movement = total_movement / count if count > 0 else 0.0
             else:
-                avg_movement = 1.0  # not enough frames yet — allow counting
+                avg_movement = 1.0
 
-            if avg_movement < self.MOVEMENT_THRESHOLD:
-                # Person is essentially still — return current counts without incrementing
+            is_moving = avg_movement >= self.MOVEMENT_THRESHOLD
+
+            # ── Timer exercises branch ─────────────────────────
+            all_timer_exercises = self.TIMER_EXERCISES + self.TIMER_AND_COUNT_EXERCISES
+            if self.current_exercise in all_timer_exercises:
+                timer_seconds, is_running, feedback = self._handle_timer_exercise(
+                    self.current_exercise, is_moving
+                )
+                result = {
+                    "exercise": self.current_exercise,
+                    "reps": timer_seconds,
+                    "isTimerExercise": True,
+                    "isTimerRunning": is_running,
+                    "feedback": feedback,
+                    "is_correct": is_running,
+                    "confidence": round(smoothed_confidence, 2),
+                    "usingTrainedModel": self.model_loader.is_loaded,
+                    "angles": angles,
+                    "isPersonActive": is_moving,
+                }
+                if self.current_exercise in self.TIMER_AND_COUNT_EXERCISES:
+                    jump_reps, _, jump_feedback = self._count_jump_rope(
+                        landmarks, smoothed_confidence
+                    )
+                    result["jumpCount"] = jump_reps
+                    if not is_running:
+                        result["feedback"] = jump_feedback
+                return result
+
+            # ── Regular rep-count exercises ────────────────────
+            if not is_moving:
                 reps = self.rep_counts.get(self.current_exercise, 0)
-                reps, is_correct, feedback = reps, True, "Move into position"
+                is_correct, feedback = True, "Move into position"
             else:
                 reps, is_correct, feedback = self._count_reps(
                     landmarks, smoothed_exercise, angles, confidence
@@ -171,6 +191,7 @@ class ExerciseCounter:
         return {
             "exercise": self.current_exercise,
             "reps": self.rep_counts.get(self.current_exercise, 0) if self.current_exercise else 0,
+            "isTimerExercise": False,
             "feedback": feedback,
             "is_correct": is_correct,
             "confidence": round(smoothed_confidence, 2),
@@ -498,6 +519,55 @@ class ExerciseCounter:
 
         return self.rep_counts['jump_rope'], True, "Good rhythm!"
 
+    def _get_or_create_timer(self, exercise):
+        if exercise not in self.exercise_timers:
+            self.exercise_timers[exercise] = {
+                'start_time': None,
+                'total_seconds': 0.0,
+                'is_running': False
+            }
+        return self.exercise_timers[exercise]
+
+    def _handle_timer_exercise(self, exercise, is_moving):
+        timer = self._get_or_create_timer(exercise)
+        now = time.time()
+
+        if is_moving and not timer['is_running']:
+            timer['start_time'] = now
+            timer['is_running'] = True
+            feedback = "Timer started — hold strong!"
+
+        elif is_moving and timer['is_running']:
+            elapsed = now - timer['start_time']
+            timer['total_seconds'] += elapsed
+            timer['start_time'] = now
+            total = int(timer['total_seconds'])
+            minutes = total // 60
+            seconds = total % 60
+
+            if exercise == 'plank':
+                if total < 20:
+                    feedback = "Hold it! Keep your core tight"
+                elif total < 45:
+                    feedback = "Great plank! Stay strong"
+                elif total < 90:
+                    feedback = "Excellent hold! You are doing amazing"
+                else:
+                    feedback = f"Incredible! {minutes} minute {seconds} second plank!"
+            else:
+                feedback = f"Keep going! {minutes}:{str(seconds).zfill(2)}"
+
+        elif not is_moving and timer['is_running']:
+            elapsed = now - timer['start_time']
+            timer['total_seconds'] += elapsed
+            timer['is_running'] = False
+            feedback = "Paused — get back in position"
+
+        else:
+            feedback = "Get into position to start timer"
+
+        return int(timer['total_seconds']), timer['is_running'], feedback
+
     def get_all_counts(self):
         return self.rep_counts.copy()
 
@@ -508,9 +578,9 @@ class ExerciseCounter:
         self.frame_buffer = []
         self.confidence_history = []
         self.exercise_history = []
-        self.hinted_exercise = None
         self.current_exercise_for_stage = None
         self.last_rep_time = time.time()
         self.stage_change_time = time.time()
         self.wrist_history = []
         self.jump_rope_peak_detected = False
+        self.exercise_timers = {}

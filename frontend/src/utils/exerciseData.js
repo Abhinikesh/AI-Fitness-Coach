@@ -24,6 +24,7 @@ export const EXERCISE_DATA = {
   plank: {
     id: 'plank', name: 'Plank', muscleGroup: 'core',
     difficulty: 'beginner', minRepsForSession: 1,
+    isTimerExercise: true,
     description: 'Isometric core strengthening exercise held in a push-up position.',
     targetAngles: {},
   },
@@ -66,6 +67,7 @@ export const EXERCISE_DATA = {
   jump_rope: {
     id: 'jump_rope', name: 'Jump Rope', muscleGroup: 'full_body',
     difficulty: 'beginner', minRepsForSession: 30,
+    isTimerAndCountExercise: true,
     description: 'Classic cardio exercise that improves coordination, agility, and endurance.',
     targetAngles: {},
   },
@@ -150,4 +152,12 @@ export const MUSCLE_GROUP_COLOR = {
   shoulders: '#4CAF7D',
   back:      '#5AB4E8',
   arms:      '#E8825A',
+}
+// ── Timer exercise sets (mirrors ai-server TIMER_EXERCISES lists) ─
+export const TIMER_EXERCISES        = new Set(['plank', 'side_plank', 'wall_sit'])
+export const TIMER_AND_COUNT_EXERCISES = new Set(['jump_rope'])
+
+/** Returns true if this exercise shows a timer instead of a rep count. */
+export function isTimerExercise(exerciseId) {
+  return TIMER_EXERCISES.has(exerciseId) || TIMER_AND_COUNT_EXERCISES.has(exerciseId)
 }
