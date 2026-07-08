@@ -1,0 +1,35 @@
+# Byte-compiled / optimised / DLL files
+__pycache__
+*.pyc
+*.pyo
+
+# Version control
+.git
+.gitignore
+
+# Local virtual environments
+venv
+.venv
+env
+
+# Node (shouldn't exist here, but just in case)
+node_modules
+
+# Local secrets — never bake into the image
+.env
+
+# Training data & videos (large, not needed at inference time)
+data/
+
+# Model artefacts — downloaded at container startup from HF Hub instead
+# (exercise_classifier.pkl alone is ~282 MB)
+models/*.pkl
+models/*.json
+models/*.h5
+models/*.keras
+
+# IDE/OS artefacts
+.DS_Store
+*.egg-info
+dist/
+build/

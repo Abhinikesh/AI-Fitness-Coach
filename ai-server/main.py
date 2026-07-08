@@ -16,6 +16,7 @@ import uvicorn
 from pose_module import PoseDetector
 from exercise_counter import ExerciseCounter
 from model_loader import ModelLoader
+from download_model import download_models
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -42,6 +43,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Download model files from HuggingFace Hub if not already present locally
+# (runs at every cold-start; individual files are skipped when they already exist)
+download_models()
 
 # App-level model loader
 model_loader = ModelLoader()
