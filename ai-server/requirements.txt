@@ -11,3 +11,4 @@ Pillow>=10.0.0
 huggingface_hub==0.23.4
 
 # Optional: install tensorflow or scikit-learn when you have a trained model ready
+huggingface_hub>=0.23.4
