@@ -23,6 +23,7 @@ export default function useFrameCapture(webcamRef, sendFrame, isActive, onServer
   const rafId              = useRef(null)
   const frameCount         = useRef(0)
   const waitingForResponse = useRef(false)   // mailbox: true = in-flight, skip capture
+  const lastSentTime       = useRef(0)       // timestamp of last sent frame for timeout recovery
   const sendFrameRef       = useRef(sendFrame)
   const isActiveRef        = useRef(isActive)
 
@@ -59,14 +60,29 @@ export default function useFrameCapture(webcamRef, sendFrame, isActive, onServer
         return
       }
 
-      // Only send if the server has replied to the previous frame
+      const now = Date.now()
+      
+      // Safety timeout: If we have been waiting for a response for more than 1000ms,
+      // reset the flag so we don't lock up forever on a dropped frame or connection glitch.
+      if (waitingForResponse.current && (now - lastSentTime.current) > 1000) {
+        console.warn('[useFrameCapture] Response timeout (1000ms), resetting flag to resume capturing.')
+        waitingForResponse.current = false
+      }
+
+      // Only send if the server has replied to the previous frame (or timeout reset it)
       if (!waitingForResponse.current && webcamRef?.current) {
         try {
           const screenshot = webcamRef.current.getScreenshot({ width: 640, height: 480 })
           if (screenshot) {
             waitingForResponse.current = true   // mark in-flight
+            lastSentTime.current = Date.now()
             frameCount.current++
-            sendFrameRef.current(screenshot)
+            
+            // Send frame and immediately reset flag if the sending failed (e.g. WS closed/connecting)
+            const sent = sendFrameRef.current(screenshot)
+            if (!sent) {
+              waitingForResponse.current = false
+            }
           }
         } catch (err) {
           // Webcam not ready yet — keep looping, don't mark in-flight
