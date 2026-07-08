@@ -2,52 +2,83 @@
 import { useRef, useEffect, useCallback } from 'react'
 
 /**
- * Captures webcam frames at a fixed rate and sends them via WebSocket.
+ * Captures webcam frames and sends them via WebSocket using a
+ * request/response flow-control pattern instead of a fixed interval.
  *
- * @param {React.RefObject} webcamRef  - ref to the react-webcam component
- * @param {Function}        sendFrame  - function that sends a base64 image string
- * @param {boolean}         isActive   - capturing runs only while true
- * @param {number}          fps        - target frames-per-second (default 10)
+ * How it works:
+ *   - A requestAnimationFrame loop runs continuously while `isActive`.
+ *   - A frame is only sent when `waitingForResponse` is false, i.e. the
+ *     server has already replied to the previous frame (pose_result received).
+ *   - The caller must invoke `onServerReply()` whenever a "pose_result"
+ *     message arrives from the server so the flag is cleared.
+ *   - This eliminates backpressure: the client never outpaces the server,
+ *     so frames never queue up and lag never grows over time.
+ *
+ * @param {React.RefObject} webcamRef       - ref to the react-webcam component
+ * @param {Function}        sendFrame       - sends a base64 image string
+ * @param {boolean}         isActive        - capturing runs only while true
+ * @param {Function}        onServerReply   - call this when pose_result arrives
  */
-export default function useFrameCapture(webcamRef, sendFrame, isActive, fps = 10) {
-  const captureInterval = useRef(null)
-  const frameCount      = useRef(0)
-  const sendFrameRef    = useRef(sendFrame)
+export default function useFrameCapture(webcamRef, sendFrame, isActive, onServerReply) {
+  const rafId              = useRef(null)
+  const frameCount         = useRef(0)
+  const waitingForResponse = useRef(false)   // mailbox: true = in-flight, skip capture
+  const sendFrameRef       = useRef(sendFrame)
+  const isActiveRef        = useRef(isActive)
 
-  // Keep sendFrame ref stable so the interval doesn't need to restart
-  useEffect(() => { sendFrameRef.current = sendFrame }, [sendFrame])
+  // Keep refs stable so the rAF loop always sees the latest values
+  useEffect(() => { sendFrameRef.current  = sendFrame  }, [sendFrame])
+  useEffect(() => { isActiveRef.current   = isActive   }, [isActive])
+
+  // Expose onServerReply so the parent can clear the in-flight flag
+  // when "pose_result" is received.  Stable identity — same ref object.
+  const serverReply = useCallback(() => {
+    waitingForResponse.current = false
+  }, [])
+
+  // Provide this to the parent via the return value
+  useEffect(() => {
+    if (onServerReply) onServerReply(serverReply)
+  }, [onServerReply, serverReply])
 
   const stopCapture = useCallback(() => {
-    if (captureInterval.current) {
-      clearInterval(captureInterval.current)
-      captureInterval.current = null
+    if (rafId.current) {
+      cancelAnimationFrame(rafId.current)
+      rafId.current = null
     }
+    waitingForResponse.current = false
     frameCount.current = 0
   }, [])
 
   const startCapture = useCallback(() => {
     stopCapture()
-    const intervalMs = Math.round(1000 / fps)   // 100ms at 10fps
 
-    captureInterval.current = setInterval(() => {
-      if (!isActive)             return
-      if (!webcamRef?.current)   return
-
-      try {
-        const screenshot = webcamRef.current.getScreenshot({
-          width:  640,
-          height: 480,
-        })
-        if (screenshot) {
-          frameCount.current++
-          sendFrameRef.current(screenshot)
-        }
-      } catch (err) {
-        // Webcam may not be ready yet — silently skip this frame
-        console.debug('[useFrameCapture] getScreenshot failed:', err.message)
+    const loop = () => {
+      if (!isActiveRef.current) {
+        stopCapture()
+        return
       }
-    }, intervalMs)
-  }, [isActive, fps, stopCapture, webcamRef])
+
+      // Only send if the server has replied to the previous frame
+      if (!waitingForResponse.current && webcamRef?.current) {
+        try {
+          const screenshot = webcamRef.current.getScreenshot({ width: 640, height: 480 })
+          if (screenshot) {
+            waitingForResponse.current = true   // mark in-flight
+            frameCount.current++
+            sendFrameRef.current(screenshot)
+          }
+        } catch (err) {
+          // Webcam not ready yet — keep looping, don't mark in-flight
+          console.debug('[useFrameCapture] getScreenshot failed:', err.message)
+        }
+      }
+
+      rafId.current = requestAnimationFrame(loop)
+    }
+
+    rafId.current = requestAnimationFrame(loop)
+  }, [stopCapture, webcamRef])
 
   // Start / stop in sync with isActive
   useEffect(() => {
@@ -59,5 +90,5 @@ export default function useFrameCapture(webcamRef, sendFrame, isActive, fps = 10
     return stopCapture
   }, [isActive, startCapture, stopCapture])
 
-  return { frameCount }
+  return { frameCount, serverReply }
 }

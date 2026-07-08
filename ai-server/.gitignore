@@ -1,8 +1,8 @@
-models/*.pkl
-models/*.json
-!models/.gitkeep
+# model files are now tracked via Git LFS (see .gitattributes)
+
 __pycache__/
 *.pyc
 venv/
 .venv/
 .env
+data/

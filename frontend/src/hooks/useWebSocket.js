@@ -13,12 +13,13 @@ const BASE_RECONNECT_DELAY   = 2000   // ms
  * @param {Function} onDisconnect   - Called when the connection closes
  */
 export default function useWebSocket(url, onMessage, onConnect, onDisconnect) {
-  const socket            = useRef(null)
-  const reconnectAttempts = useRef(0)
-  const isMounted         = useRef(true)
-  const onMessageRef      = useRef(onMessage)
-  const onConnectRef      = useRef(onConnect)
-  const onDisconnectRef   = useRef(onDisconnect)
+  const socket                = useRef(null)
+  const reconnectAttempts     = useRef(0)
+  const isMounted             = useRef(true)
+  const onMessageRef          = useRef(onMessage)
+  const onConnectRef          = useRef(onConnect)
+  const onDisconnectRef       = useRef(onDisconnect)
+  const serverReplyNotifier   = useRef(null)   // cleared by useFrameCapture on pose_result
 
   // Keep callbacks fresh without re-triggering effects
   useEffect(() => { onMessageRef.current    = onMessage    }, [onMessage])
@@ -71,6 +72,10 @@ export default function useWebSocket(url, onMessage, onConnect, onDisconnect) {
       if (!isMounted.current) return
       try {
         const parsed = JSON.parse(event.data)
+        // Flow-control: notify the frame-capture hook that the server replied
+        if (parsed.type === 'pose_result') {
+          serverReplyNotifier.current?.()
+        }
         onMessageRef.current?.(parsed)
       } catch {
         console.warn('[useWebSocket] Received non-JSON message:', event.data)
@@ -162,5 +167,7 @@ export default function useWebSocket(url, onMessage, onConnect, onDisconnect) {
     sendFrame,
     sendPing,
     sendStop,
+    /** Register the frame-capture hook's reply callback for flow control */
+    setServerReplyNotifier: useCallback((fn) => { serverReplyNotifier.current = fn }, []),
   }
 }

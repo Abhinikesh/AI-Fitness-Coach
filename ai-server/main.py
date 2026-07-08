@@ -169,12 +169,16 @@ async def websocket_endpoint(websocket: WebSocket):
                     frame_count += 1
                     logger.debug(f"[WS] Frame {frame_count}: Decoded successfully")
 
-                    # Run pose detection
-                    landmarks, _ = detector.find_pose(frame)
+                    # Run pose detection in a thread — it is a blocking CPU call
+                    # and must not run directly in the async event loop
+                    landmarks, _ = await asyncio.to_thread(detector.find_pose, frame)
 
                     if landmarks:
                         logger.debug(f"[WS] Frame {frame_count}: Landmarks extracted successfully")
-                        exercise_result = counter.process_frame(landmarks, frame_count)
+                        # Also offload the exercise classifier (CPU-bound sklearn predict)
+                        exercise_result = await asyncio.to_thread(
+                            counter.process_frame, landmarks, frame_count
+                        )
                         logger.info(
                             f"[WS] Frame {frame_count}: Prediction made = '{exercise_result['exercise']}' "
                             f"(confidence: {exercise_result['confidence']}) "
@@ -253,6 +257,11 @@ async def websocket_endpoint(websocket: WebSocket):
         except Exception:
             pass
         manager.disconnect(websocket)
+
+
+@app.get("/")
+async def root():
+    return {"status": "ok", "message": "Argus AI Server is running"}
 
 if __name__ == "__main__":
     uvicorn.run(

@@ -398,6 +398,7 @@ export default function Exercise() {
     disconnect,
     sendFrame,
     sendStop,
+    setServerReplyNotifier,
   } = useWebSocket(
     import.meta.env.VITE_WS_URL ?? 'ws://localhost:8000',
     handleAiMessage,
@@ -405,8 +406,8 @@ export default function Exercise() {
     () => console.log('[Exercise] AI server disconnected'),
   )
 
-  // ── Frame capture ─────────────────────────────────────────
-  useFrameCapture(webcamRef, sendFrame, isSessionActive)
+  // ── Frame capture (flow-controlled: sends next frame only after server replies) ──
+  useFrameCapture(webcamRef, sendFrame, isSessionActive, setServerReplyNotifier)
 
   // ── Session timer ─────────────────────────────────────────
   useEffect(() => {
