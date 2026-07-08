@@ -170,12 +170,20 @@ class ModelLoader:
     def _try_load_sklearn(self, path: str) -> bool:
         """Return True if the sklearn model loaded successfully."""
         try:
+            try:
+                import sklearn
+                print(f"[ModelLoader] scikit-learn version: {sklearn.__version__}")
+            except ImportError:
+                print("[ModelLoader] scikit-learn not installed - cannot load pkl model")
+                print("[ModelLoader] Add scikit-learn to requirements.txt")
+                return False
+
             import pickle
             with open(path, "rb") as fh:
                 self.model = pickle.load(fh)
             self.model_type = "sklearn"
             self.is_loaded  = True
-            print(f"[ModelLoader] Loaded scikit-learn model from '{path}'")
+            print(f"[ModelLoader] Loaded sklearn model from '{path}'")
             return True
         except Exception as exc:
             print(f"[ModelLoader] Failed to load sklearn model '{path}': {exc}")
