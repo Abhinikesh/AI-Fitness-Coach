@@ -75,8 +75,56 @@ class ModelLoader:
 
     # ── Internal loading logic ────────────────────────────────────
 
+    def _download_from_huggingface(self) -> bool:
+        """Download model files from HuggingFace Hub if HF_MODEL_REPO is set.
+
+        Returns True if the download was attempted (even partially),
+        False if skipped or if huggingface_hub is not installed.
+        """
+        try:
+            from huggingface_hub import hf_hub_download
+
+            repo_id = os.getenv("HF_MODEL_REPO", "")
+            if not repo_id:
+                return False
+
+            print(f"[ModelLoader] Downloading model from HuggingFace: {repo_id}")
+            os.makedirs(self.model_dir, exist_ok=True)
+
+            files_to_download = [
+                "exercise_classifier.pkl",
+                "labels.json",
+                "label_encoder.pkl",
+                "model_meta.json",
+            ]
+
+            for filename in files_to_download:
+                try:
+                    hf_hub_download(
+                        repo_id=repo_id,
+                        filename=filename,
+                        local_dir=self.model_dir,
+                    )
+                    print(f"[ModelLoader] Downloaded {filename}")
+                except Exception as e:
+                    print(f"[ModelLoader] Could not download {filename}: {e}")
+
+            return True
+        except ImportError:
+            print("[ModelLoader] huggingface_hub not installed")
+            return False
+        except Exception as e:
+            print(f"[ModelLoader] HuggingFace download failed: {e}")
+            return False
+
     def _load_model(self):
         """Attempt to load a model file; silently fall back on any failure."""
+        # ── Download from HuggingFace if local model is missing ───
+        local_model = os.path.join(self.model_dir, self._SKL_FILENAME)
+        if not os.path.exists(local_model):
+            print("[ModelLoader] Local model not found, trying HuggingFace...")
+            self._download_from_huggingface()
+
         # ── Try TensorFlow ────────────────────────────────────────
         for filename in self._TF_FILENAMES:
             path = os.path.join(self.model_dir, filename)
