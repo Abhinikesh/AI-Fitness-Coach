@@ -80,9 +80,9 @@ export default function Navbar({
         fontFamily:     'Inter, sans-serif',
       }}
     >
-      {/* ── LEFT: Argus brand wordmark ─────────────────────────── */}
+      {/* ── LEFT: Brand wordmark ─────────────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        {/* Argus icon mark — minimal eye / target motif */}
+        {/* Brand icon mark — Dumbbell */}
         <div style={{
           width:          36,
           height:         36,
@@ -94,12 +94,7 @@ export default function Navbar({
           flexShrink:     0,
           boxShadow:      '0 2px 8px rgba(232,130,90,0.35)',
         }}>
-          {/* Eye / lens SVG */}
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <ellipse cx="10" cy="10" rx="8" ry="5.5" stroke="white" strokeWidth="1.6" fill="none"/>
-            <circle  cx="10" cy="10" r="2.8"          fill="white" />
-            <circle  cx="10" cy="10" r="1.2"          fill="rgba(232,130,90,0.9)" />
-          </svg>
+          <Dumbbell size={20} color="white" strokeWidth={2.2} />
         </div>
 
         {/* Wordmark */}
@@ -107,32 +102,17 @@ export default function Navbar({
           <span style={{
             fontFamily:    '"Outfit", "Inter", sans-serif',
             fontWeight:    800,
-            fontSize:      22,
-            letterSpacing: '-0.03em',
+            fontSize:      18,
+            letterSpacing: '-0.01em',
             color:         '#1A1A1A',
             whiteSpace:    'nowrap',
           }}>
-            {/* Accent "A" */}
             <span style={{
               background:          'linear-gradient(135deg, #E8825A, #D4652A)',
               WebkitBackgroundClip:'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip:      'text',
-            }}>A</span>rgus
-          </span>
-          <span
-            className="hidden sm:inline"
-            style={{
-              fontSize:      9,
-              fontWeight:    600,
-              letterSpacing: '0.14em',
-              color:         '#BBBBBB',
-              textTransform: 'uppercase',
-              marginTop:     1,
-              fontFamily:    'Inter, sans-serif',
-            }}
-          >
-            AI Fitness Coach
+            }}>AI</span> FITNESS COACH
           </span>
         </div>
       </div>

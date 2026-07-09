@@ -6,6 +6,7 @@ import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 import api from '../utils/api'
+import { Dumbbell } from 'lucide-react'
 
 // ── Feature pills ─────────────────────────────────────────────
 const FEATURES = [
@@ -209,7 +210,7 @@ export default function Login() {
           animate="visible"
           variants={{ visible: { transition: { staggerChildren: 0.12 } } }}
         >
-          {/* Argus wordmark above heading */}
+          {/* Brand wordmark above heading */}
           <motion.div variants={fadeUp}>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
               <div style={{
@@ -218,22 +219,18 @@ export default function Login() {
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 boxShadow: '0 4px 16px rgba(232,130,90,0.35)',
               }}>
-                <svg width="22" height="22" viewBox="0 0 20 20" fill="none">
-                  <ellipse cx="10" cy="10" rx="8" ry="5.5" stroke="white" strokeWidth="1.6" fill="none"/>
-                  <circle cx="10" cy="10" r="2.8" fill="white"/>
-                  <circle cx="10" cy="10" r="1.2" fill="rgba(232,130,90,0.9)"/>
-                </svg>
+                <Dumbbell size={22} color="white" strokeWidth={2.2} />
               </div>
               <span style={{
                 fontFamily: '"Outfit", "Inter", sans-serif',
-                fontWeight: 800, fontSize: 28,
-                letterSpacing: '-0.03em', color: '#1A1A1A',
+                fontWeight: 800, fontSize: 24,
+                letterSpacing: '-0.02em', color: '#1A1A1A',
               }}>
                 <span style={{
                   background: 'linear-gradient(135deg, #E8825A, #D4652A)',
                   WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
                   backgroundClip: 'text',
-                }}>A</span>rgus
+                }}>AI</span> FITNESS COACH
               </span>
             </div>
           </motion.div>
@@ -255,7 +252,7 @@ export default function Login() {
               className="max-w-lg leading-relaxed"
               style={{ color: '#555555', fontSize: '18px' }}
             >
-              Argus counts every rep, corrects your form with voice coaching,
+              AI Fitness Coach counts every rep, corrects your form with voice coaching,
               and tracks your progress — all in real time using your webcam.
             </p>
           </motion.div>
@@ -315,7 +312,7 @@ export default function Login() {
                   letterSpacing: '-0.02em',
                 }}
               >
-                Welcome to Argus
+                Welcome to AI Fitness Coach
               </h2>
               <p style={{ color: '#888', fontSize: '15px' }}>
                 Sign in to start your fitness journey

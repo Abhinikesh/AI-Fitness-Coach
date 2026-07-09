@@ -191,7 +191,7 @@ function ErrorOverlay({ onRetry }) {
           Camera Access Needed
         </h2>
         <p style={{ color: '#888888', fontSize: 15, marginTop: 10, maxWidth: 340, textAlign: 'center', lineHeight: 1.6, fontFamily: 'Inter, sans-serif' }}>
-          Please allow camera access in your browser settings to use Argus
+          Please allow camera access in your browser settings to use the AI Fitness Coach
         </p>
       </div>
       <motion.button
@@ -614,7 +614,7 @@ export default function Exercise() {
               pointerEvents: 'none',
             }}
           >
-            {/* Mini eye icon */}
+            {/* Mini dumbbell icon */}
             <div style={{
               width: 22,
               height: 22,
@@ -625,19 +625,16 @@ export default function Exercise() {
               justifyContent: 'center',
               flexShrink: 0,
             }}>
-              <svg width="13" height="13" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <ellipse cx="10" cy="10" rx="8" ry="5.5" stroke="white" strokeWidth="1.8" fill="none" />
-                <circle cx="10" cy="10" r="2.6" fill="white" />
-              </svg>
+              <Dumbbell size={11} color="white" strokeWidth={2.5} />
             </div>
             <span style={{
-              fontSize: 13,
-              fontWeight: 700,
+              fontSize: 12,
+              fontWeight: 800,
               color: '#1A1A1A',
-              letterSpacing: '-0.01em',
+              letterSpacing: '0.02em',
               fontFamily: '"Outfit", "Inter", sans-serif',
             }}>
-              Argus
+              AI FITNESS COACH
             </span>
           </div>
 
