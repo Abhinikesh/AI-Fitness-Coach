@@ -127,15 +127,15 @@ export default function AnimatedExerciseBox({
         style={{
           display: 'flex',
           flexShrink: 0,
-          width: isActive ? 100 : 120,
-          height: isActive ? 100 : 120,
+          width: isActive ? 54 : 46,
+          height: isActive ? 54 : 46,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
         <AnimatedExerciseIcon
           exerciseId={exerciseId}
-          size={isActive ? 100 : 120}
+          size={isActive ? 54 : 46}
           isActive={isActive}
           color={isActive ? '#13a35bff' : '#474444ff'}
         />
@@ -144,7 +144,7 @@ export default function AnimatedExerciseBox({
       {/* 2. Exercise name */}
       <div
         style={{
-          fontSize: '18px',
+          fontSize: '12px',
           fontWeight: 700,
           color: isActive ? '#1A1A1A' : '#333333',
           textTransform: 'uppercase',
@@ -158,7 +158,7 @@ export default function AnimatedExerciseBox({
           textOverflow: 'ellipsis',
           width: '100%',
           flexShrink: 0,
-          marginTop: '-3px',
+          marginTop: '2px',
         }}
       >
         {exercise.name}
@@ -178,7 +178,7 @@ export default function AnimatedExerciseBox({
           <motion.span
             animate={repAnimControls}
             style={{
-              fontSize: '25px',
+              fontSize: '22px',
               fontWeight: 900,
               color: isActive ? '#4CAF7D' : '#2A2A2A',
               lineHeight: 1,
