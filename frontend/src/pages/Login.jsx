@@ -6,7 +6,7 @@ import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 import api from '../utils/api'
-import { Dumbbell } from 'lucide-react'
+
 
 // ── Feature pills ─────────────────────────────────────────────
 const FEATURES = [
@@ -213,14 +213,17 @@ export default function Login() {
           {/* Brand wordmark above heading */}
           <motion.div variants={fadeUp}>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-              <div style={{
-                width: 40, height: 40, borderRadius: 12,
-                background: 'linear-gradient(135deg, #E8825A 0%, #D4652A 100%)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 4px 16px rgba(232,130,90,0.35)',
-              }}>
-                <Dumbbell size={22} color="white" strokeWidth={2.2} />
-              </div>
+              <img 
+                src="/logo.png" 
+                alt="AI Fitness Coach Logo" 
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 12,
+                  objectFit: 'contain',
+                  flexShrink: 0,
+                }} 
+              />
               <span style={{
                 fontFamily: '"Outfit", "Inter", sans-serif',
                 fontWeight: 600, fontSize: 18,

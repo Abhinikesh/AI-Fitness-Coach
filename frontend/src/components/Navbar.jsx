@@ -1,7 +1,7 @@
 // frontend/src/components/Navbar.jsx
 import React, { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Dumbbell, ChevronDown, LayoutDashboard, LogOut, BarChart2 } from 'lucide-react'
+import { ChevronDown, LayoutDashboard, LogOut, BarChart2 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 
@@ -82,20 +82,18 @@ export default function Navbar({
     >
       {/* ── LEFT: Brand wordmark ─────────────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        {/* Brand icon mark — Dumbbell */}
-        <div style={{
-          width: 36,
-          height: 36,
-          borderRadius: 10,
-          background: 'linear-gradient(135deg, #E8825A 0%, #D4652A 100%)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-          boxShadow: '0 2px 8px rgba(232,130,90,0.35)',
-        }}>
-          <Dumbbell size={20} color="white" strokeWidth={2.2} />
-        </div>
+        {/* Brand icon mark */}
+        <img 
+          src="/logo.png" 
+          alt="AI Fitness Coach Logo" 
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 10,
+            objectFit: 'contain',
+            flexShrink: 0,
+          }} 
+        />
 
         {/* Wordmark */}
         <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>

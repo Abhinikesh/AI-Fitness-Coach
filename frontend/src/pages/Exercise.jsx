@@ -7,7 +7,7 @@ import React, {
 } from 'react'
 import Webcam from 'react-webcam'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Camera, CameraOff, Dumbbell, Play, Square, Monitor } from 'lucide-react'
+import { Camera, CameraOff, Play, Square, Monitor } from 'lucide-react'
 
 import Navbar from '../components/Navbar'
 import ConnectionStatus from '../components/ConnectionStatus'
@@ -595,48 +595,6 @@ export default function Exercise() {
             minHeight: 0,
           }}
         >
-          {/* ── Brand pill ─────────────────────────────────── */}
-          <div
-            style={{
-              position: 'absolute',
-              top: 16,
-              left: '50%',
-              transform: 'translateX(-50%)',
-              zIndex: 20,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              background: 'white',
-              borderRadius: 9999,
-              padding: '6px 16px 6px 10px',
-              boxShadow: '0 2px 16px rgba(0,0,0,0.10)',
-              whiteSpace: 'nowrap',
-              pointerEvents: 'none',
-            }}
-          >
-            {/* Mini dumbbell icon */}
-            <div style={{
-              width: 22,
-              height: 22,
-              borderRadius: 6,
-              background: 'linear-gradient(135deg, #E8825A, #D4652A)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}>
-              <Dumbbell size={11} color="white" strokeWidth={2.5} />
-            </div>
-            <span style={{
-              fontSize: 12,
-              fontWeight: 800,
-              color: '#1A1A1A',
-              letterSpacing: '0.02em',
-              fontFamily: '"Outfit", "Inter", sans-serif',
-            }}>
-              AI FITNESS COACH
-            </span>
-          </div>
 
           {/* ── Connection status ────────────────────────── */}
           <div style={{ position: 'absolute', top: 16, right: 16, zIndex: 20 }}>
