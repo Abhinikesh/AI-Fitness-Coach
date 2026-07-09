@@ -1,4 +1,3 @@
-// frontend/src/pages/Login.jsx
 import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { GoogleLogin } from '@react-oauth/google'
@@ -7,22 +6,19 @@ import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 import api from '../utils/api'
 
-
-// ── Feature pills ─────────────────────────────────────────────
 const FEATURES = [
   { label: 'Real-time counting' },
   { label: 'Voice coaching' },
   { label: 'Progress tracking' },
 ]
 
-// ── Trust badges ──────────────────────────────────────────────
 const BADGES = [
   { icon: '🔒', label: 'Secure' },
   { icon: '⚡', label: 'Real-time' },
   { icon: '🆓', label: 'Free' },
 ]
 
-// ── Exercise SVG illustration ─────────────────────────────────
+// Screen par exercise animation aur visual elements ke liye illustration
 function ExerciseIllustration() {
   return (
     <svg
@@ -32,68 +28,39 @@ function ExerciseIllustration() {
       className="w-full max-w-md mx-auto"
       aria-label="Person performing exercise"
     >
-      {/* ── Background blob ── */}
       <ellipse cx="210" cy="300" rx="160" ry="28" fill="#F5ECD7" opacity="0.7" />
-
-      {/* ── Dumbbell (left) ── */}
       <rect x="30" y="155" width="80" height="10" rx="5" fill="#E8825A" opacity="0.35" />
       <rect x="22" y="148" width="16" height="24" rx="6" fill="#E8825A" opacity="0.5" />
       <rect x="102" y="148" width="16" height="24" rx="6" fill="#E8825A" opacity="0.5" />
-
-      {/* ── Dumbbell (right) ── */}
       <rect x="310" y="155" width="80" height="10" rx="5" fill="#E8825A" opacity="0.35" />
       <rect x="302" y="148" width="16" height="24" rx="6" fill="#E8825A" opacity="0.5" />
       <rect x="382" y="148" width="16" height="24" rx="6" fill="#E8825A" opacity="0.5" />
-
-      {/* ── Body — torso ── */}
       <rect x="183" y="130" width="54" height="70" rx="18" fill="#E8825A" />
-
-      {/* ── Head ── */}
       <circle cx="210" cy="105" r="30" fill="#F5C5A3" />
-      {/* Hair */}
       <path d="M182 98 Q210 72 238 98" stroke="#C96644" strokeWidth="10" strokeLinecap="round" fill="none" />
-      {/* Eyes */}
       <circle cx="199" cy="103" r="4" fill="#1A1A1A" />
       <circle cx="221" cy="103" r="4" fill="#1A1A1A" />
-      {/* Smile */}
       <path d="M200 116 Q210 124 220 116" stroke="#C96644" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-
-      {/* ── Left arm (raised with dumbbell) ── */}
       <line x1="183" y1="148" x2="120" y2="162" stroke="#F5C5A3" strokeWidth="20" strokeLinecap="round" />
       <line x1="120" y1="162" x2="110" y2="160" stroke="#F5C5A3" strokeWidth="16" strokeLinecap="round" />
-
-      {/* ── Right arm (raised with dumbbell) ── */}
       <line x1="237" y1="148" x2="300" y2="162" stroke="#F5C5A3" strokeWidth="20" strokeLinecap="round" />
       <line x1="300" y1="162" x2="310" y2="160" stroke="#F5C5A3" strokeWidth="16" strokeLinecap="round" />
-
-      {/* ── Left leg ── */}
       <line x1="196" y1="200" x2="180" y2="265" stroke="#F5C5A3" strokeWidth="22" strokeLinecap="round" />
       <line x1="180" y1="265" x2="165" y2="288" stroke="#F5C5A3" strokeWidth="18" strokeLinecap="round" />
-      {/* Shoe */}
       <ellipse cx="158" cy="292" rx="20" ry="10" fill="#C96644" />
-
-      {/* ── Right leg ── */}
       <line x1="224" y1="200" x2="240" y2="265" stroke="#F5C5A3" strokeWidth="22" strokeLinecap="round" />
       <line x1="240" y1="265" x2="255" y2="288" stroke="#F5C5A3" strokeWidth="18" strokeLinecap="round" />
-      {/* Shoe */}
       <ellipse cx="262" cy="292" rx="20" ry="10" fill="#C96644" />
-
-      {/* ── Rep counter badge ── */}
       <rect x="290" y="62" width="100" height="44" rx="12" fill="white" filter="url(#shadow)" />
       <text x="340" y="82" textAnchor="middle" fill="#E8825A" fontSize="11" fontWeight="700" fontFamily="Inter, sans-serif">REPS</text>
       <text x="340" y="98" textAnchor="middle" fill="#1A1A1A" fontSize="18" fontWeight="800" fontFamily="Inter, sans-serif">24</text>
-
-      {/* ── Form badge ── */}
       <rect x="30" y="62" width="110" height="44" rx="12" fill="white" filter="url(#shadow)" />
       <text x="85" y="82" textAnchor="middle" fill="#4CAF7D" fontSize="11" fontWeight="700" fontFamily="Inter, sans-serif">FORM</text>
       <text x="85" y="98" textAnchor="middle" fill="#1A1A1A" fontSize="14" fontWeight="700" fontFamily="Inter, sans-serif">Perfect! ✓</text>
-
-      {/* ── Decorative dots ── */}
       <circle cx="60" cy="30" r="5" fill="#E8825A" opacity="0.3" />
       <circle cx="80" cy="48" r="3" fill="#E8825A" opacity="0.2" />
       <circle cx="350" cy="30" r="5" fill="#E8825A" opacity="0.3" />
       <circle cx="370" cy="48" r="3" fill="#E8825A" opacity="0.2" />
-
       <defs>
         <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
           <feDropShadow dx="0" dy="2" stdDeviation="4" floodOpacity="0.08" />
@@ -103,68 +70,19 @@ function ExerciseIllustration() {
   )
 }
 
-// ── Google button (custom render) ────────────────────────────
-function GoogleButton({ onSuccess, onError }) {
-  return (
-    <GoogleLogin
-      onSuccess={onSuccess}
-      onError={onError}
-      useOneTap={false}
-      render={(renderProps) => (
-        <button
-          onClick={renderProps.onClick}
-          disabled={renderProps.disabled}
-          className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-pill
-                     bg-white font-medium text-base transition-all duration-200
-                     hover:bg-cream focus:outline-none focus:ring-2 focus:ring-accent/40
-                     disabled:opacity-60 disabled:cursor-not-allowed"
-          style={{
-            border: '1.5px solid #E0D5C8',
-            color: '#1A1A1A',
-            fontSize: '16px',
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#E8825A')}
-          onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#E0D5C8')}
-        >
-          {/* Google G logo */}
-          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
-            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-            <path fill="none" d="M0 0h48v48H0z" />
-          </svg>
-          Continue with Google
-        </button>
-      )}
-    />
-  )
-}
-
-// ── Divider ───────────────────────────────────────────────────
-function Divider() {
-  return (
-    <div className="flex items-center gap-3 my-1">
-      <div className="flex-1 h-px bg-creamDark" />
-      <span className="text-xs font-medium" style={{ color: '#BBB' }}>or</span>
-      <div className="flex-1 h-px bg-creamDark" />
-    </div>
-  )
-}
-
-// ── Main Login page ───────────────────────────────────────────
+// Main login component jo sign in handle karta hai
 export default function Login() {
   const { login, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
-  // Redirect if already logged in
+  // Agar user pehle se logged in hai toh sidhe exercise page par bhej do
   useEffect(() => {
     if (isAuthenticated) {
       navigate('/exercise', { replace: true })
     }
   }, [isAuthenticated, navigate])
 
-  // ── Google sign-in success handler ────────────────────────
+  // Google sign in successfully hone par user session set karne ka function
   const handleGoogleSuccess = async (credentialResponse) => {
     const loadingToast = toast.loading('Signing you in…')
     try {
@@ -172,10 +90,10 @@ export default function Login() {
         credential: credentialResponse.credential,
       })
 
+      // Local state aur storage me token aur user data save kar rahe hain
       login(data.token, data.user)
       toast.dismiss(loadingToast)
       toast.success(`Welcome back, ${data.user.name.split(' ')[0]}! 👋`)
-      navigate('/exercise', { replace: true })
     } catch (err) {
       toast.dismiss(loadingToast)
       console.error('Google login failed:', err)
@@ -189,7 +107,6 @@ export default function Login() {
     toast.error('Sign in failed (Google OAuth client error). Check console/network.')
   }
 
-  // ── Animation variants ────────────────────────────────────
   const fadeUp = {
     hidden: { opacity: 0, y: 24 },
     visible: { opacity: 1, y: 0 },
@@ -202,14 +119,12 @@ export default function Login() {
     >
       <div className="w-full max-w-6xl flex flex-col lg:flex-row items-center gap-8 lg:gap-16">
 
-        {/* ══ LEFT SIDE ════════════════════════════════════════ */}
         <motion.div
           className="flex-1 w-full flex flex-col gap-8"
           initial="hidden"
           animate="visible"
           variants={{ visible: { transition: { staggerChildren: 0.12 } } }}
         >
-          {/* Brand wordmark above heading */}
           <motion.div variants={fadeUp}>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
               <img 
@@ -237,7 +152,6 @@ export default function Login() {
             </div>
           </motion.div>
 
-          {/* Heading */}
           <motion.div variants={fadeUp} className="space-y-3">
             <h1
               className="leading-tight font-extrabold"
@@ -259,7 +173,7 @@ export default function Login() {
             </p>
           </motion.div>
 
-          {/* Feature pills */}
+          {/* Niche feature badges jisme se humne emojis hataye hain */}
           <motion.div variants={fadeUp} className="flex flex-wrap gap-3">
             {FEATURES.map(({ icon, label }) => (
               <div
@@ -277,13 +191,11 @@ export default function Login() {
             ))}
           </motion.div>
 
-          {/* Illustration */}
           <motion.div variants={fadeUp} className="w-full hidden sm:block">
             <ExerciseIllustration />
           </motion.div>
         </motion.div>
 
-        {/* ══ RIGHT SIDE — Auth card ═══════════════════════════ */}
         <motion.div
           className="w-full lg:w-auto lg:min-w-[400px] lg:max-w-[460px]"
           initial={{ opacity: 0, x: 40 }}
@@ -364,6 +276,7 @@ export default function Login() {
               <button
                 id="dev-bypass-login-btn"
                 onClick={() => {
+                  // Local environment me test karne ke liye bypass handler
                   login('dev-token', {
                     id: '66708e2f2e5a8c2f1c8b4567',
                     name: 'Dev User',
@@ -375,7 +288,6 @@ export default function Login() {
                     personalBests: {}
                   })
                   toast.success('Developer Bypass Sign-In successful!')
-                  navigate('/exercise', { replace: true })
                 }}
                 style={{
                   width: '100%',
@@ -402,7 +314,7 @@ export default function Login() {
             )}
 
 
-            {/* Trust badges */}
+            {/* Niche security aur trust check badges */}
             <div className="flex items-center justify-center gap-6 pt-2 border-t" style={{ borderColor: '#F5ECD7' }}>
               {BADGES.map(({ icon, label }) => (
                 <div

@@ -275,11 +275,9 @@ function StatBox({ label, value }) {
   )
 }
 
-// ─────────────────────────────────────────────────────────────
-//  Exercise — main page
-// ─────────────────────────────────────────────────────────────
+// Exercise page ka main screen component
 export default function Exercise() {
-  // ── Exercise session state ────────────────────────────────
+  // Har exercise session ki current state jaise total reps aur selected counts
   const {
     activeExercises,
     totalReps,
@@ -289,10 +287,10 @@ export default function Exercise() {
     resetSession,
   } = useExerciseState()
 
-  // ── Audio coach ───────────────────────────────────────────
+  // Audio coach custom hook ko use kar rahe hain voice coaching ke liye
   const audioCoach = useAudioCoach()
 
-  // ── UI state ──────────────────────────────────────────────
+  // Webcam, timer, form layout aur standard UI toggle states
   const [isSessionActive, setIsSessionActive] = useState(false)
   const [webcamReady, setWebcamReady] = useState(false)
   const [webcamError, setWebcamError] = useState(false)
@@ -309,24 +307,22 @@ export default function Exercise() {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  // ── Idle detection ────────────────────────────────────────
+  // Agar user active nahi hai toh detection alert control karna
   const { isIdle, resetIdleTimer } = useIdleDetection(isSessionActive, totalReps, 25)
 
-  // ── Session start time ref (set when starting, read when stopping) ─
   const sessionStartTimeRef = useRef(null)
 
-  // ── Refs ──────────────────────────────────────────────────
+  // DOM elements (camera, visual canvas, etc.) ko dynamically read karne ke liye refs
   const webcamCardRef = useRef(null)
   const webcamRef = useRef(null)
   const canvasRef = useRef(null)
   const sessionTimerRef = useRef(null)
-  // Tracks server rep counts to implement additive-only sync
   const serverRepCounts = useRef({})
 
-  // ── Pose drawing ──────────────────────────────────────────
+  // Canvas par body points aur lines draw karne wala hook
   const { drawPose, clearCanvas } = usePoseDrawing(canvasRef, webcamRef)
 
-  // ── AI message handler ────────────────────────────────────
+  // Server se aane wale AI calculations (rep, feedback, model state) ka main handler
   const handleAiMessage = useCallback((data) => {
     if (data.type === 'pose_result') {
       // Draw skeleton

@@ -1,20 +1,17 @@
-// frontend/src/context/AuthContext.jsx
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-// ── Context creation ─────────────────────────────────────────
 const AuthContext = createContext(null)
 
-// ── Provider ─────────────────────────────────────────────────
+// Authentication state aur hooks manage karne wala main provider wrapper
 export default function AuthProvider({ children }) {
   const [user,    setUser]    = useState(null)
   const [token,   setToken]   = useState(null)
   const [loading, setLoading] = useState(true)
 
-  // Navigate is available because AuthProvider is mounted inside BrowserRouter
   const navigate = useNavigate()
 
-  // On first mount — rehydrate from localStorage
+  // First load par check karo agar token already pada hai toh automatically log in rakhein
   useEffect(() => {
     try {
       const storedToken = localStorage.getItem('token')
@@ -25,7 +22,7 @@ export default function AuthProvider({ children }) {
         setUser(JSON.parse(storedUser))
       }
     } catch {
-      // Corrupted storage — clear it
+      // Agar details galat hain ya fetch error hai toh local storage clear kar do
       localStorage.removeItem('token')
       localStorage.removeItem('user')
     } finally {
@@ -33,7 +30,7 @@ export default function AuthProvider({ children }) {
     }
   }, [])
 
-  // ── login: persist to localStorage + state ───────────────
+  // Login function jo context state aur local storage me credentials save karega
   const login = useCallback((newToken, userData) => {
     localStorage.setItem('token', newToken)
     localStorage.setItem('user', JSON.stringify(userData))
@@ -41,7 +38,7 @@ export default function AuthProvider({ children }) {
     setUser(userData)
   }, [])
 
-  // ── logout: wipe storage + state, go home ────────────────
+  // Sign out function jo local variables ko clear karke user ko page 1 par wapas bhejega
   const logout = useCallback(() => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
@@ -50,7 +47,7 @@ export default function AuthProvider({ children }) {
     navigate('/', { replace: true })
   }, [navigate])
 
-  // ── updateUser: update context state + localStorage ────────
+  // User profiles update karne ke liye helper function
   const updateUser = useCallback((newUserData) => {
     setUser((prev) => {
       const updated = prev ? { ...prev, ...newUserData } : newUserData
@@ -72,7 +69,7 @@ export default function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
-// ── Hook ─────────────────────────────────────────────────────
+// Hooks banaye hain taaki kisi bhi components me direct import karke use kar skein
 export function useAuth() {
   const ctx = useContext(AuthContext)
   if (!ctx) {
