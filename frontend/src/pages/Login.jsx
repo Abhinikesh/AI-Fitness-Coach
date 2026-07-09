@@ -11,16 +11,16 @@ import { Dumbbell } from 'lucide-react'
 // ── Feature pills ─────────────────────────────────────────────
 const FEATURES = [
   { icon: '🎯', label: 'Real-time counting' },
-  { icon: '🎤', label: 'Voice coaching'     },
-  { icon: '📊', label: 'Progress tracking'  },
-  { icon: '🤸', label: '30+ exercises'      },
+  { icon: '🎤', label: 'Voice coaching' },
+  { icon: '📊', label: 'Progress tracking' },
+  { icon: '🤸', label: '30+ exercises' },
 ]
 
 // ── Trust badges ──────────────────────────────────────────────
 const BADGES = [
-  { icon: '🔒', label: 'Secure'    },
+  { icon: '🔒', label: 'Secure' },
   { icon: '⚡', label: 'Real-time' },
-  { icon: '🆓', label: 'Free'      },
+  { icon: '🆓', label: 'Free' },
 ]
 
 // ── Exercise SVG illustration ─────────────────────────────────
@@ -38,7 +38,7 @@ function ExerciseIllustration() {
 
       {/* ── Dumbbell (left) ── */}
       <rect x="30" y="155" width="80" height="10" rx="5" fill="#E8825A" opacity="0.35" />
-      <rect x="22"  y="148" width="16" height="24" rx="6" fill="#E8825A" opacity="0.5" />
+      <rect x="22" y="148" width="16" height="24" rx="6" fill="#E8825A" opacity="0.5" />
       <rect x="102" y="148" width="16" height="24" rx="6" fill="#E8825A" opacity="0.5" />
 
       {/* ── Dumbbell (right) ── */}
@@ -90,10 +90,10 @@ function ExerciseIllustration() {
       <text x="85" y="98" textAnchor="middle" fill="#1A1A1A" fontSize="14" fontWeight="700" fontFamily="Inter, sans-serif">Perfect! ✓</text>
 
       {/* ── Decorative dots ── */}
-      <circle cx="60"  cy="30"  r="5" fill="#E8825A" opacity="0.3" />
-      <circle cx="80"  cy="48"  r="3" fill="#E8825A" opacity="0.2" />
-      <circle cx="350" cy="30"  r="5" fill="#E8825A" opacity="0.3" />
-      <circle cx="370" cy="48"  r="3" fill="#E8825A" opacity="0.2" />
+      <circle cx="60" cy="30" r="5" fill="#E8825A" opacity="0.3" />
+      <circle cx="80" cy="48" r="3" fill="#E8825A" opacity="0.2" />
+      <circle cx="350" cy="30" r="5" fill="#E8825A" opacity="0.3" />
+      <circle cx="370" cy="48" r="3" fill="#E8825A" opacity="0.2" />
 
       <defs>
         <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
@@ -120,8 +120,8 @@ function GoogleButton({ onSuccess, onError }) {
                      hover:bg-cream focus:outline-none focus:ring-2 focus:ring-accent/40
                      disabled:opacity-60 disabled:cursor-not-allowed"
           style={{
-            border:   '1.5px solid #E0D5C8',
-            color:    '#1A1A1A',
+            border: '1.5px solid #E0D5C8',
+            color: '#1A1A1A',
             fontSize: '16px',
           }}
           onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#E8825A')}
@@ -129,11 +129,11 @@ function GoogleButton({ onSuccess, onError }) {
         >
           {/* Google G logo */}
           <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
-            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-            <path fill="none" d="M0 0h48v48H0z"/>
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+            <path fill="none" d="M0 0h48v48H0z" />
           </svg>
           Continue with Google
         </button>
@@ -192,8 +192,8 @@ export default function Login() {
 
   // ── Animation variants ────────────────────────────────────
   const fadeUp = {
-    hidden:  { opacity: 0, y: 24 },
-    visible: { opacity: 1, y: 0  },
+    hidden: { opacity: 0, y: 24 },
+    visible: { opacity: 1, y: 0 },
   }
 
   return (
@@ -223,14 +223,14 @@ export default function Login() {
               </div>
               <span style={{
                 fontFamily: '"Outfit", "Inter", sans-serif',
-                fontWeight: 800, fontSize: 24,
-                letterSpacing: '-0.02em', color: '#1A1A1A',
+                fontWeight: 600, fontSize: 18,
+                letterSpacing: '-0.02em', color: '#333333ff',
               }}>
                 <span style={{
                   background: 'linear-gradient(135deg, #E8825A, #D4652A)',
                   WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
                   backgroundClip: 'text',
-                }}>AI</span> FITNESS COACH
+                }}></span> AI FITNESS COACH
               </span>
             </div>
           </motion.div>
@@ -240,8 +240,8 @@ export default function Login() {
             <h1
               className="leading-tight font-extrabold"
               style={{
-                fontSize:   'clamp(34px, 5vw, 54px)',
-                color:      '#1A1A1A',
+                fontSize: 'clamp(34px, 5vw, 54px)',
+                color: '#1A1A1A',
                 fontFamily: '"Outfit", "Inter", sans-serif',
               }}
             >
@@ -265,8 +265,8 @@ export default function Login() {
                 className="flex items-center gap-2 px-4 py-2 rounded-pill text-sm font-medium"
                 style={{
                   background: 'white',
-                  boxShadow:  '0 2px 12px rgba(0,0,0,0.06)',
-                  color:      '#333',
+                  boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
+                  color: '#333',
                 }}
               >
                 <span>{icon}</span>
@@ -285,15 +285,15 @@ export default function Login() {
         <motion.div
           className="w-full lg:w-auto lg:min-w-[400px] lg:max-w-[460px]"
           initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0  }}
+          animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5, delay: 0.2, ease: 'easeOut' }}
         >
           <div
             className="w-full flex flex-col gap-6 p-10 sm:p-12"
             style={{
-              background:   'white',
+              background: 'white',
               borderRadius: '24px',
-              boxShadow:    '0 8px 40px rgba(0,0,0,0.10)',
+              boxShadow: '0 8px 40px rgba(0,0,0,0.10)',
             }}
           >
             {/* Card header */}
@@ -333,31 +333,31 @@ export default function Login() {
                   disabled={renderProps.disabled}
                   className="w-full flex items-center justify-center gap-3 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed"
                   style={{
-                    padding:      '14px 24px',
+                    padding: '14px 24px',
                     borderRadius: '9999px',
-                    border:       '1.5px solid #E0D5C8',
-                    background:   'white',
-                    color:        '#1A1A1A',
-                    fontSize:     '16px',
-                    fontWeight:   '500',
-                    fontFamily:   'Inter, sans-serif',
-                    cursor:       'pointer',
+                    border: '1.5px solid #E0D5C8',
+                    background: 'white',
+                    color: '#1A1A1A',
+                    fontSize: '16px',
+                    fontWeight: '500',
+                    fontFamily: 'Inter, sans-serif',
+                    cursor: 'pointer',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.background    = '#FFF8F0'
-                    e.currentTarget.style.borderColor   = '#E8825A'
+                    e.currentTarget.style.background = '#FFF8F0'
+                    e.currentTarget.style.borderColor = '#E8825A'
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.background    = 'white'
-                    e.currentTarget.style.borderColor   = '#E0D5C8'
+                    e.currentTarget.style.background = 'white'
+                    e.currentTarget.style.borderColor = '#E0D5C8'
                   }}
                 >
                   <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
-                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-                    <path fill="none" d="M0 0h48v48H0z"/>
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                    <path fill="none" d="M0 0h48v48H0z" />
                   </svg>
                   Continue with Google
                 </button>
@@ -382,17 +382,17 @@ export default function Login() {
                   navigate('/exercise', { replace: true })
                 }}
                 style={{
-                  width:        '100%',
-                  padding:      '14px 24px',
+                  width: '100%',
+                  padding: '14px 24px',
                   borderRadius: '9999px',
-                  border:       '1.5px dashed #E8825A',
-                  background:   '#FFF8F0',
-                  color:        '#E8825A',
-                  fontSize:     '16px',
-                  fontWeight:   '600',
-                  fontFamily:   'Inter, sans-serif',
-                  cursor:       'pointer',
-                  transition:   'background 0.2s, border-color 0.2s',
+                  border: '1.5px dashed #E8825A',
+                  background: '#FFF8F0',
+                  color: '#E8825A',
+                  fontSize: '16px',
+                  fontWeight: '600',
+                  fontFamily: 'Inter, sans-serif',
+                  cursor: 'pointer',
+                  transition: 'background 0.2s, border-color 0.2s',
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.background = '#F5ECD7'

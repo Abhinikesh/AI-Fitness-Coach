@@ -5,9 +5,9 @@ import { Dumbbell, ChevronDown, LayoutDashboard, LogOut, BarChart2 } from 'lucid
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 
-import { useAuth }     from '../context/AuthContext'
-import Avatar          from './Avatar'
-import AudioControl    from './AudioControl'
+import { useAuth } from '../context/AuthContext'
+import Avatar from './Avatar'
+import AudioControl from './AudioControl'
 
 /**
  * Top navigation bar.
@@ -20,12 +20,12 @@ import AudioControl    from './AudioControl'
  */
 export default function Navbar({
   isSessionActive = false,
-  isMuted         = false,
-  isSpeaking      = false,
+  isMuted = false,
+  isSpeaking = false,
   onToggleMute,
 }) {
   const { user, logout } = useAuth()
-  const navigate          = useNavigate()
+  const navigate = useNavigate()
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownRef = useRef(null)
 
@@ -65,34 +65,34 @@ export default function Navbar({
   return (
     <header
       style={{
-        position:       'sticky',
-        top:            0,
-        zIndex:         50,
-        width:          '100%',
-        height:         64,
-        background:     'white',
-        borderBottom:   '1px solid #F0E8DC',
-        boxShadow:      '0 2px 12px rgba(0,0,0,0.06)',
-        display:        'flex',
-        alignItems:     'center',
+        position: 'sticky',
+        top: 0,
+        zIndex: 50,
+        width: '100%',
+        height: 64,
+        background: 'white',
+        borderBottom: '1px solid #F0E8DC',
+        boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
+        display: 'flex',
+        alignItems: 'center',
         justifyContent: 'space-between',
-        padding:        '0 24px',
-        fontFamily:     'Inter, sans-serif',
+        padding: '0 24px',
+        fontFamily: 'Inter, sans-serif',
       }}
     >
       {/* ── LEFT: Brand wordmark ─────────────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         {/* Brand icon mark — Dumbbell */}
         <div style={{
-          width:          36,
-          height:         36,
-          borderRadius:   10,
-          background:     'linear-gradient(135deg, #E8825A 0%, #D4652A 100%)',
-          display:        'flex',
-          alignItems:     'center',
+          width: 36,
+          height: 36,
+          borderRadius: 10,
+          background: 'linear-gradient(135deg, #E8825A 0%, #D4652A 100%)',
+          display: 'flex',
+          alignItems: 'center',
           justifyContent: 'center',
-          flexShrink:     0,
-          boxShadow:      '0 2px 8px rgba(232,130,90,0.35)',
+          flexShrink: 0,
+          boxShadow: '0 2px 8px rgba(232,130,90,0.35)',
         }}>
           <Dumbbell size={20} color="white" strokeWidth={2.2} />
         </div>
@@ -100,19 +100,14 @@ export default function Navbar({
         {/* Wordmark */}
         <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
           <span style={{
-            fontFamily:    '"Outfit", "Inter", sans-serif',
-            fontWeight:    800,
-            fontSize:      18,
+            fontFamily: '"Outfit", "Inter", sans-serif',
+            fontWeight: 600,
+            fontSize: 14,
             letterSpacing: '-0.01em',
-            color:         '#1A1A1A',
-            whiteSpace:    'nowrap',
+            color: '#2c2b2bff',
+            whiteSpace: 'nowrap',
           }}>
-            <span style={{
-              background:          'linear-gradient(135deg, #E8825A, #D4652A)',
-              WebkitBackgroundClip:'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip:      'text',
-            }}>AI</span> FITNESS COACH
+            AI FITNESS COACH
           </span>
         </div>
       </div>
@@ -122,14 +117,14 @@ export default function Navbar({
       <div
         className="hidden sm:flex"
         style={{
-          display:      'flex',
-          alignItems:   'center',
-          gap:          8,
-          background:   'white',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          background: 'white',
           borderRadius: 9999,
-          padding:      '6px 16px',
-          boxShadow:    '0 2px 10px rgba(0,0,0,0.07)',
-          border:       '1px solid #F0E8DC',
+          padding: '6px 16px',
+          boxShadow: '0 2px 10px rgba(0,0,0,0.07)',
+          border: '1px solid #F0E8DC',
         }}
         aria-live="polite"
       >
@@ -137,20 +132,20 @@ export default function Navbar({
         <span
           className={isSessionActive ? 'pulse-dot' : ''}
           style={{
-            display:      'inline-block',
-            width:        8,
-            height:       8,
+            display: 'inline-block',
+            width: 8,
+            height: 8,
             borderRadius: '50%',
-            background:   isSessionActive ? '#4CAF7D' : '#CCCCCC',
-            flexShrink:   0,
-            transition:   'background 0.3s ease',
+            background: isSessionActive ? '#4CAF7D' : '#CCCCCC',
+            flexShrink: 0,
+            transition: 'background 0.3s ease',
           }}
         />
         <span
           style={{
-            fontSize:   13,
+            fontSize: 13,
             fontWeight: 600,
-            color:      isSessionActive ? '#2D7A57' : '#888',
+            color: isSessionActive ? '#2D7A57' : '#888',
             transition: 'color 0.3s ease',
             whiteSpace: 'nowrap',
           }}
@@ -168,30 +163,30 @@ export default function Navbar({
           onClick={() => navigate('/dashboard')}
           aria-label="View Progress"
           style={{
-            display:      'flex',
-            alignItems:   'center',
-            gap:          6,
-            background:   'none',
-            border:       '1.5px solid #E8E0D8',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            background: 'none',
+            border: '1.5px solid #E8E0D8',
             borderRadius: 10,
-            padding:      '6px 12px',
-            cursor:       'pointer',
-            fontSize:     13,
-            fontWeight:   600,
-            color:        '#555555',
-            fontFamily:   'Inter, sans-serif',
-            transition:   'background 0.15s, border-color 0.15s, color 0.15s',
-            whiteSpace:   'nowrap',
+            padding: '6px 12px',
+            cursor: 'pointer',
+            fontSize: 13,
+            fontWeight: 600,
+            color: '#555555',
+            fontFamily: 'Inter, sans-serif',
+            transition: 'background 0.15s, border-color 0.15s, color 0.15s',
+            whiteSpace: 'nowrap',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background    = '#F5F0EA'
-            e.currentTarget.style.borderColor   = '#C8B89A'
-            e.currentTarget.style.color         = '#1A1A1A'
+            e.currentTarget.style.background = '#F5F0EA'
+            e.currentTarget.style.borderColor = '#C8B89A'
+            e.currentTarget.style.color = '#1A1A1A'
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background    = 'none'
-            e.currentTarget.style.borderColor   = '#E8E0D8'
-            e.currentTarget.style.color         = '#555555'
+            e.currentTarget.style.background = 'none'
+            e.currentTarget.style.borderColor = '#E8E0D8'
+            e.currentTarget.style.color = '#555555'
           }}
         >
           <BarChart2 size={15} strokeWidth={2} />
@@ -214,15 +209,15 @@ export default function Navbar({
             aria-expanded={dropdownOpen}
             aria-label="User menu"
             style={{
-              display:      'flex',
-              alignItems:   'center',
-              gap:          10,
-              background:   'none',
-              border:       'none',
-              cursor:       'pointer',
-              padding:      '4px 8px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              padding: '4px 8px',
               borderRadius: 12,
-              transition:   'background 0.15s',
+              transition: 'background 0.15s',
             }}
             onMouseEnter={(e) => (e.currentTarget.style.background = '#FFF8F0')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
@@ -241,8 +236,8 @@ export default function Navbar({
               <span
                 className="hidden sm:inline"
                 style={{
-                  fontSize:   14,
-                  color:      '#555555',
+                  fontSize: 14,
+                  color: '#555555',
                   fontWeight: 500,
                   whiteSpace: 'nowrap',
                 }}
@@ -256,7 +251,7 @@ export default function Navbar({
               color="#888"
               style={{
                 transition: 'transform 0.2s ease',
-                transform:  dropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                transform: dropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
               }}
             />
           </button>
@@ -269,32 +264,32 @@ export default function Navbar({
                 role="menu"
                 aria-labelledby="navbar-user-menu"
                 initial={{ opacity: 0, y: -8, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0,  scale: 1    }}
-                exit={{    opacity: 0, y: -8, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.96 }}
                 transition={{ duration: 0.15, ease: 'easeOut' }}
                 style={{
-                  position:     'absolute',
-                  top:          'calc(100% + 8px)',
-                  right:        0,
-                  minWidth:     200,
-                  background:   'white',
+                  position: 'absolute',
+                  top: 'calc(100% + 8px)',
+                  right: 0,
+                  minWidth: 200,
+                  background: 'white',
                   borderRadius: 12,
-                  boxShadow:    '0 8px 32px rgba(0,0,0,0.12)',
-                  border:       '1px solid #F0E8DC',
-                  overflow:     'hidden',
-                  zIndex:       100,
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
+                  border: '1px solid #F0E8DC',
+                  overflow: 'hidden',
+                  zIndex: 100,
                 }}
               >
                 {/* User info (non-interactive) */}
                 <div style={{ padding: '14px 16px', borderBottom: '1px solid #F5ECD7' }}>
                   <p
                     style={{
-                      margin:       0,
-                      fontSize:     14,
-                      fontWeight:   600,
-                      color:        '#1A1A1A',
-                      whiteSpace:   'nowrap',
-                      overflow:     'hidden',
+                      margin: 0,
+                      fontSize: 14,
+                      fontWeight: 600,
+                      color: '#1A1A1A',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
                       textOverflow: 'ellipsis',
                     }}
                   >
@@ -302,11 +297,11 @@ export default function Navbar({
                   </p>
                   <p
                     style={{
-                      margin:       '2px 0 0',
-                      fontSize:     12,
-                      color:        '#888',
-                      whiteSpace:   'nowrap',
-                      overflow:     'hidden',
+                      margin: '2px 0 0',
+                      fontSize: 12,
+                      color: '#888',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
                       textOverflow: 'ellipsis',
                     }}
                   >
@@ -321,17 +316,17 @@ export default function Navbar({
                     role="menuitem"
                     onClick={handleDashboard}
                     style={{
-                      display:    'flex',
+                      display: 'flex',
                       alignItems: 'center',
-                      gap:        10,
-                      width:      '100%',
-                      padding:    '10px 16px',
+                      gap: 10,
+                      width: '100%',
+                      padding: '10px 16px',
                       background: 'none',
-                      border:     'none',
-                      cursor:     'pointer',
-                      fontSize:   14,
-                      color:      '#333333',
-                      textAlign:  'left',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontSize: 14,
+                      color: '#333333',
+                      textAlign: 'left',
                       transition: 'background 0.12s',
                       fontFamily: 'Inter, sans-serif',
                     }}
@@ -347,17 +342,17 @@ export default function Navbar({
                     role="menuitem"
                     onClick={handleLogout}
                     style={{
-                      display:    'flex',
+                      display: 'flex',
                       alignItems: 'center',
-                      gap:        10,
-                      width:      '100%',
-                      padding:    '10px 16px',
+                      gap: 10,
+                      width: '100%',
+                      padding: '10px 16px',
                       background: 'none',
-                      border:     'none',
-                      cursor:     'pointer',
-                      fontSize:   14,
-                      color:      '#E85A5A',
-                      textAlign:  'left',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontSize: 14,
+                      color: '#E85A5A',
+                      textAlign: 'left',
                       transition: 'background 0.12s',
                       fontFamily: 'Inter, sans-serif',
                     }}
