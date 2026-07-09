@@ -69,22 +69,22 @@ export default function AnimatedExerciseBox({
   let background = 'rgba(255, 255, 255, 0.85)'
   let border = '1px solid rgba(240, 232, 220, 0.9)'
   let boxShadow = 'none'
-  let padding = '8px 6px'
+  let backdropFilter = 'blur(4px)'
   let zIndex = 1
 
   if (isActive) {
     borderRadius = '14px'
-    background = 'rgba(255, 255, 255, 0.96)'
+    background = 'rgba(255, 255, 255, 0.97)'
     border = '2px solid #4CAF7D'
     boxShadow = '0 4px 20px rgba(76, 175, 125, 0.25)'
-    padding = '10px 8px'
+    backdropFilter = 'blur(6px)'
     zIndex = 10
   } else if (hasValue) {
     borderRadius = '12px'
     background = 'rgba(255, 255, 255, 0.88)'
     border = '1px solid rgba(76, 175, 125, 0.3)'
     boxShadow = 'none'
-    padding = '8px 6px'
+    backdropFilter = 'blur(6px)'
     zIndex = 2
   }
 
@@ -107,16 +107,15 @@ export default function AnimatedExerciseBox({
         background,
         border,
         boxShadow,
-        padding,
+        padding: '10px 8px',
         zIndex,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
-        gap: 4,
+        justifyContent: 'space-evenly',
         fontFamily: 'Inter, sans-serif',
-        backdropFilter: 'blur(6px)',
-        WebkitBackdropFilter: 'blur(6px)',
+        backdropFilter,
+        WebkitBackdropFilter: backdropFilter,
         pointerEvents: 'auto',
         boxSizing: 'border-box',
         overflow: 'hidden',
@@ -128,28 +127,28 @@ export default function AnimatedExerciseBox({
         style={{
           display: 'flex',
           flexShrink: 0,
-          width: 'clamp(20px, 35%, 44px)',
-          height: 'clamp(20px, 35%, 44px)',
+          width: isActive ? 100 : 120,
+          height: isActive ? 100 : 120,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
         <AnimatedExerciseIcon
           exerciseId={exerciseId}
-          size="100%"
+          size={isActive ? 100 : 120}
           isActive={isActive}
-          color={isActive ? '#4CAF7D' : '#BBBBBB'}
+          color={isActive ? '#13a35bff' : '#474444ff'}
         />
       </div>
 
       {/* 2. Exercise name */}
       <div
         style={{
-          fontSize: 'clamp(8px, 1.2vw, 11px)',
+          fontSize: '18px',
           fontWeight: 700,
-          color: isActive ? '#1A1A1A' : '#444444',
+          color: isActive ? '#1A1A1A' : '#333333',
           textTransform: 'uppercase',
-          letterSpacing: '0.05em',
+          letterSpacing: '0.04em',
           textAlign: 'center',
           lineHeight: 1.2,
           display: '-webkit-box',
@@ -159,6 +158,7 @@ export default function AnimatedExerciseBox({
           textOverflow: 'ellipsis',
           width: '100%',
           flexShrink: 0,
+          marginTop: '-3px',
         }}
       >
         {exercise.name}
@@ -178,21 +178,21 @@ export default function AnimatedExerciseBox({
           <motion.span
             animate={repAnimControls}
             style={{
-              fontSize: 'clamp(14px, 3vw, 24px)',
+              fontSize: '25px',
               fontWeight: 900,
-              color: isActive ? '#4CAF7D' : '#1A1A1A',
+              color: isActive ? '#4CAF7D' : '#2A2A2A',
               lineHeight: 1,
               fontVariantNumeric: 'tabular-nums',
             }}
           >
             {displayValue}
           </motion.span>
-          
+
           {/* 4. "reps" label (only when reps > 0) */}
           <span
             style={{
-              fontSize: 'clamp(7px, 0.9vw, 10px)',
-              color: '#AAAAAA',
+              fontSize: '9px',
+              color: '#666262ff',
               fontWeight: 600,
               textTransform: 'uppercase',
               letterSpacing: '0.02em',
@@ -206,9 +206,9 @@ export default function AnimatedExerciseBox({
           {isTimerAndCount && displayJumps !== null && (
             <span
               style={{
-                fontSize: 'clamp(7px, 0.9vw, 10px)',
+                fontSize: '8px',
                 fontWeight: 700,
-                color: isActive ? '#4CAF7D' : '#1A1A1A',
+                color: isActive ? '#4CAF7D' : '#2A2A2A',
                 background: isActive ? 'rgba(76, 175, 125, 0.12)' : 'rgba(0, 0, 0, 0.05)',
                 borderRadius: 999,
                 padding: '1px 6px',

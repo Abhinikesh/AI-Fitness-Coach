@@ -26,10 +26,10 @@ export default function ExerciseGridOverlay({ activeExercises = [], containerRef
   const getExerciseStatus = (exerciseId) => {
     const found = activeExercises.find((ae) => ae.exerciseId === exerciseId)
     return {
-      reps:         found ? found.reps         : 0,
-      isActive:     found ? found.isActive     : false,
+      reps: found ? found.reps : 0,
+      isActive: found ? found.isActive : false,
       timerSeconds: found ? (found.timerSeconds ?? null) : null,
-      jumpCount:    found ? (found.jumpCount    ?? null) : null,
+      jumpCount: found ? (found.jumpCount ?? null) : null,
     }
   }
 
@@ -53,13 +53,13 @@ export default function ExerciseGridOverlay({ activeExercises = [], containerRef
   return (
     <div
       style={{
-        position:      'absolute',
-        top:           0,
-        left:          0,
-        right:         0,
-        bottom:        0,
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
         pointerEvents: 'none',
-        zIndex:        10,
+        zIndex: 10,
       }}
     >
       <motion.div layout style={{ position: 'relative', width: '100%', height: '100%' }}>
@@ -68,13 +68,13 @@ export default function ExerciseGridOverlay({ activeExercises = [], containerRef
         <div
           style={{
             position: 'absolute',
-            left:     8,
-            top:      70,
-            bottom:   70,
-            width:    280,
-            display:  'flex',
+            left: 8,
+            top: 70,
+            bottom: 70,
+            width: 400,
+            display: 'flex',
             flexDirection: 'row',
-            gap:      8,
+            gap: 8,
           }}
         >
           {/* Left col 1 — 4 items */}
@@ -97,6 +97,7 @@ export default function ExerciseGridOverlay({ activeExercises = [], containerRef
               gap: 6,
               height: 'calc(100% - 0px)',
               flex: 1,
+              paddingTop: 'calc((100% / 4) / 1)',
             }}
           >
             {renderColumn(leftCol2, 1)}
@@ -107,13 +108,13 @@ export default function ExerciseGridOverlay({ activeExercises = [], containerRef
         <div
           style={{
             position: 'absolute',
-            right:    8,
-            top:      70,
-            bottom:   70,
-            width:    280,
-            display:  'flex',
+            right: 8,
+            top: 70,
+            bottom: 70,
+            width: 400,
+            display: 'flex',
             flexDirection: 'row',
-            gap:      8,
+            gap: 8,
           }}
         >
           {/* Right col 2 — 3 items (inner) */}
@@ -124,6 +125,7 @@ export default function ExerciseGridOverlay({ activeExercises = [], containerRef
               gap: 6,
               height: 'calc(100% - 0px)',
               flex: 1,
+              paddingTop: 'calc((100% / 4) / 1)',
             }}
           >
             {renderColumn(rightCol2, 1)}
