@@ -25,8 +25,8 @@ import toast                from 'react-hot-toast'
 
 // ── Webcam video constraints ──────────────────────────────────
 const VIDEO_CONSTRAINTS = {
-  width:      { ideal: 1280 },
-  height:     { ideal: 720  },
+  width:      { ideal: 640 },
+  height:     { ideal: 480 },
   facingMode: 'user',
 }
 

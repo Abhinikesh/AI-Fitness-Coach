@@ -13,68 +13,7 @@ function formatTime(totalSeconds) {
 }
 
 /**
- * Renders the animated media area — gif/image, mp4/webm video, or icon fallback.
- */
-function MediaArea({ animatedMediaUrl, exerciseName, exerciseId, isActive, iconSize, iconColor }) {
-  const isVideo = animatedMediaUrl &&
-    (animatedMediaUrl.endsWith('.mp4') || animatedMediaUrl.endsWith('.webm'))
-  const isImage = animatedMediaUrl && !isVideo
-
-  return (
-    <div
-      style={{
-        width: '100%',
-        height: isActive ? '75px' : '60px',
-        borderRadius: '12px',
-        overflow: 'hidden',
-        backgroundColor: '#F0F0F0',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: '6px',
-        flexShrink: 0,
-        transition: 'height 0.25s ease',
-      }}
-    >
-      {isImage ? (
-        <img
-          src={animatedMediaUrl}
-          alt={exerciseName}
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-        />
-      ) : isVideo ? (
-        <video
-          src={animatedMediaUrl}
-          autoPlay
-          loop
-          muted
-          playsInline
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-        />
-      ) : (
-        /* Fallback: existing animated stick-figure icon */
-        <AnimatedExerciseIcon
-          exerciseId={exerciseId}
-          size={iconSize}
-          isActive={isActive}
-          color={iconColor}
-        />
-      )}
-    </div>
-  )
-}
-
-/**
  * A single exercise box rendered inside the webcam overlay.
- *
- * Props:
- *   exerciseId      — string ID
- *   reps            — rep count (default 0)  [also used as timerSeconds for timer exercises]
- *   isActive        — is this exercise currently active (default false)
- *   timerSeconds    — elapsed timer seconds (only set when server sends isTimerExercise)
- *   jumpCount       — jump rope count  (only set for jump_rope)
- *   position        — object { row, col } (grid coordinates)
- *   animatedMediaUrl — optional URL string (.gif / .mp4 / .webm); null = show icon fallback
  */
 export default function AnimatedExerciseBox({
   exerciseId,
@@ -98,6 +37,7 @@ export default function AnimatedExerciseBox({
   const displaySeconds = isAnyTimer ? (timerSeconds ?? reps) : null
   const displayJumps = isTimerAndCount ? (jumpCount ?? 0) : null
   const hasValue = isAnyTimer ? (displaySeconds > 0) : (reps > 0)
+  const displayValue = isAnyTimer ? formatTime(displaySeconds) : reps
 
   // ── Pop animation ─────────────────────────────────────────────
   useEffect(() => {
@@ -125,39 +65,30 @@ export default function AnimatedExerciseBox({
   if (!exercise) return null
 
   // ── Visual tokens ─────────────────────────────────────────────
-  // Base: width 165px (+10%), height 175px (+17%) — chosen so 4 stacked boxes
-  // (4×175 + 3×6px gap = 718px) fits inside a typical ~720px camera height.
-  let width = 170, height = 180, borderRadius = '12px'
+  let borderRadius = '12px'
   let background = 'rgba(255, 255, 255, 0.85)'
   let border = '1px solid rgba(240, 232, 220, 0.9)'
-  let boxShadow = '0 2px 8px rgba(0, 0, 0, 0.08)'
+  let boxShadow = 'none'
   let padding = '8px 6px'
-  let nameSize = 13, nameColor = '#222222'   // was 11 → +2 (~18%)
-  let iconSize = 65, iconColor = '#555555'
   let zIndex = 1
-  let valueSize = 18, labelSize = 8
 
   if (isActive) {
-    width = 178; height = 190           // active state scales up on new base
     borderRadius = '14px'
     background = 'rgba(255, 255, 255, 0.96)'
     border = '2px solid #4CAF7D'
-    boxShadow = '0 4px 20px rgba(76, 175, 125, 0.28)'
+    boxShadow = '0 4px 20px rgba(76, 175, 125, 0.25)'
     padding = '10px 8px'
-    nameSize = 15; nameColor = '#1A1A1A'   // was 13 → +2 (~15%)
-    iconSize = 75; iconColor = '#4CAF7D'
     zIndex = 10
-    valueSize = 24; labelSize = 11
   } else if (hasValue) {
+    borderRadius = '12px'
     background = 'rgba(255, 255, 255, 0.88)'
-    border = '1px solid rgba(232, 130, 90, 0.3)'
-    iconSize = 70; iconColor = '#E8825A'
-    valueSize = 20; labelSize = 9
+    border = '1px solid rgba(76, 175, 125, 0.3)'
+    boxShadow = 'none'
+    padding = '8px 6px'
+    zIndex = 2
   }
 
-  // ── Accent colour ─────────────────────────────────────────────
   const timerRunning = isAnyTimer && isActive && displaySeconds > 0
-  const accentColor = timerRunning ? '#4CAF7D' : '#4CAF7D'
 
   return (
     <motion.div
@@ -167,11 +98,22 @@ export default function AnimatedExerciseBox({
         layout: { duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }
       }}
       style={{
-        width, height, borderRadius, background, border, boxShadow, padding, zIndex,
+        width: '100%',
+        height: '100%',
+        minHeight: 80,
+        maxHeight: 200,
+        flex: 1,
+        borderRadius,
+        background,
+        border,
+        boxShadow,
+        padding,
+        zIndex,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'flex-start',
+        justifyContent: 'center',
+        gap: 4,
         fontFamily: 'Inter, sans-serif',
         backdropFilter: 'blur(6px)',
         WebkitBackdropFilter: 'blur(6px)',
@@ -179,34 +121,42 @@ export default function AnimatedExerciseBox({
         boxSizing: 'border-box',
         overflow: 'hidden',
         position: 'relative',
-        paddingTop: isActive ? 10 : 8,
       }}
     >
-      {/* 1. Animated media / icon */}
-      <MediaArea
-        animatedMediaUrl={animatedMediaUrl}
-        exerciseName={exercise.name}
-        exerciseId={exerciseId}
-        isActive={isActive}
-        iconSize={iconSize}
-        iconColor={iconColor}
-      />
+      {/* 1. AnimatedExerciseIcon */}
+      <div
+        style={{
+          display: 'flex',
+          flexShrink: 0,
+          width: 'clamp(20px, 35%, 44px)',
+          height: 'clamp(20px, 35%, 44px)',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <AnimatedExerciseIcon
+          exerciseId={exerciseId}
+          size="100%"
+          isActive={isActive}
+          color={isActive ? '#4CAF7D' : '#BBBBBB'}
+        />
+      </div>
 
       {/* 2. Exercise name */}
       <div
         style={{
-          fontSize: nameSize,
+          fontSize: 'clamp(8px, 1.2vw, 11px)',
           fontWeight: 700,
-          color: nameColor,
+          color: isActive ? '#1A1A1A' : '#444444',
           textTransform: 'uppercase',
           letterSpacing: '0.05em',
           textAlign: 'center',
-          maxHeight: nameSize * 2.4,
-          overflow: 'hidden',
+          lineHeight: 1.2,
           display: '-webkit-box',
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
-          lineHeight: 1.1,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
           width: '100%',
           flexShrink: 0,
         }}
@@ -214,56 +164,57 @@ export default function AnimatedExerciseBox({
         {exercise.name}
       </div>
 
-      {/* 3a. TIMER display (plank / side_plank / wall_sit) */}
-      {isTimer && hasValue && (
-        <motion.div
-          animate={repAnimControls}
-          style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 4, flexShrink: 0 }}
+      {/* 3. Rep count (only show if reps > 0) */}
+      {hasValue && (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            marginTop: 2,
+            flexShrink: 0,
+          }}
         >
-          <span
-            style={{
-              fontSize: valueSize,
-              fontWeight: 900,
-              color: isActive ? accentColor : '#1A1A1A',
-              lineHeight: 1,
-              fontVariantNumeric: 'tabular-nums',
-              letterSpacing: '-0.02em',
-            }}
-          >
-            {formatTime(displaySeconds)}
-          </span>
-          <span style={{ fontSize: labelSize, color: '#AAAAAA', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.02em', marginTop: 2 }}>
-            {timerRunning ? 'active' : 'held'}
-          </span>
-        </motion.div>
-      )}
-
-      {/* 3b. TIMER + COUNT display (jump_rope) */}
-      {isTimerAndCount && hasValue && (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 4, gap: 2, flexShrink: 0 }}>
           <motion.span
             animate={repAnimControls}
             style={{
-              fontSize: valueSize,
+              fontSize: 'clamp(14px, 3vw, 24px)',
               fontWeight: 900,
-              color: isActive ? accentColor : '#1A1A1A',
+              color: isActive ? '#4CAF7D' : '#1A1A1A',
               lineHeight: 1,
               fontVariantNumeric: 'tabular-nums',
-              letterSpacing: '-0.02em',
             }}
           >
-            {formatTime(displaySeconds)}
+            {displayValue}
           </motion.span>
-          {displayJumps !== null && (
+          
+          {/* 4. "reps" label (only when reps > 0) */}
+          <span
+            style={{
+              fontSize: 'clamp(7px, 0.9vw, 10px)',
+              color: '#AAAAAA',
+              fontWeight: 600,
+              textTransform: 'uppercase',
+              letterSpacing: '0.02em',
+              marginTop: 1,
+            }}
+          >
+            {isTimer ? (timerRunning ? 'active' : 'held') : 'reps'}
+          </span>
+
+          {/* Special jumps pill for jump rope */}
+          {isTimerAndCount && displayJumps !== null && (
             <span
               style={{
-                fontSize: labelSize + 1,
+                fontSize: 'clamp(7px, 0.9vw, 10px)',
                 fontWeight: 700,
-                color: '#E8825A',
-                background: 'rgba(232,130,90,0.12)',
+                color: isActive ? '#4CAF7D' : '#1A1A1A',
+                background: isActive ? 'rgba(76, 175, 125, 0.12)' : 'rgba(0, 0, 0, 0.05)',
                 borderRadius: 999,
                 padding: '1px 6px',
+                marginTop: 2,
                 letterSpacing: '0.02em',
+                textTransform: 'uppercase',
               }}
             >
               {displayJumps} jumps
@@ -272,23 +223,45 @@ export default function AnimatedExerciseBox({
         </div>
       )}
 
-      {/* 3c. Regular REP count */}
-      {!isAnyTimer && hasValue && (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 4, flexShrink: 0 }}>
-          <motion.span
-            animate={repAnimControls}
+      {/* 5. Active indicator (only when isActive) */}
+      {isActive && (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            gap: 4,
+            alignItems: 'center',
+            marginTop: 4,
+            flexShrink: 0,
+          }}
+        >
+          <motion.div
             style={{
-              fontSize: valueSize,
-              fontWeight: 900,
-              color: isActive ? '#4CAF7D' : '#1A1A1A',
-              lineHeight: 1,
-              fontVariantNumeric: 'tabular-nums',
+              width: 6,
+              height: 6,
+              borderRadius: '50%',
+              backgroundColor: '#4CAF7D',
+            }}
+            animate={{
+              scale: [1, 1.4, 1],
+              opacity: [0.6, 1, 0.6],
+            }}
+            transition={{
+              duration: 1.5,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          />
+          <span
+            style={{
+              fontSize: 9,
+              color: '#4CAF7D',
+              fontWeight: 600,
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em',
             }}
           >
-            {reps}
-          </motion.span>
-          <span style={{ fontSize: labelSize, color: '#AAAAAA', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.02em', marginTop: 2 }}>
-            reps
+            Active
           </span>
         </div>
       )}
@@ -307,7 +280,7 @@ export default function AnimatedExerciseBox({
           }}
         >
           <motion.div
-            style={{ height: '100%', background: accentColor }}
+            style={{ height: '100%', background: '#4CAF7D' }}
             initial={{ width: '0%' }}
             animate={{ width: timerRunning ? '100%' : '0%' }}
             transition={{ duration: 3, ease: 'linear', repeat: Infinity, repeatType: 'loop' }}

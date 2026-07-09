@@ -18,8 +18,9 @@ import { useRef, useEffect, useCallback } from 'react'
  * @param {Function}        sendFrame       - sends a base64 image string
  * @param {boolean}         isActive        - capturing runs only while true
  * @param {Function}        onServerReply   - call this when pose_result arrives
+ * @param {number}          fps             - target frames-per-second (default 6)
  */
-export default function useFrameCapture(webcamRef, sendFrame, isActive, onServerReply) {
+export default function useFrameCapture(webcamRef, sendFrame, isActive, onServerReply, fps = 6) {
   const rafId              = useRef(null)
   const frameCount         = useRef(0)
   const waitingForResponse = useRef(false)   // mailbox: true = in-flight, skip capture
@@ -69,10 +70,14 @@ export default function useFrameCapture(webcamRef, sendFrame, isActive, onServer
         waitingForResponse.current = false
       }
 
-      // Only send if the server has replied to the previous frame (or timeout reset it)
-      if (!waitingForResponse.current && webcamRef?.current) {
+      // Check if enough time has elapsed based on target FPS throttle
+      const intervalMs = 1000 / fps
+      const timeElapsed = now - lastSentTime.current
+
+      // Only send if the server has replied to the previous frame (or timeout reset it) and enough time has elapsed
+      if (!waitingForResponse.current && timeElapsed >= intervalMs && webcamRef?.current) {
         try {
-          const screenshot = webcamRef.current.getScreenshot({ width: 640, height: 480 })
+          const screenshot = webcamRef.current.getScreenshot({ width: 320, height: 240 })
           if (screenshot) {
             waitingForResponse.current = true   // mark in-flight
             lastSentTime.current = Date.now()

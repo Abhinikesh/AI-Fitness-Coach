@@ -69,20 +69,36 @@ export default function ExerciseGridOverlay({ activeExercises = [], containerRef
           style={{
             position: 'absolute',
             left:     8,
-            top:      72,
-            bottom:   72,
+            top:      70,
+            bottom:   70,
+            width:    280,
             display:  'flex',
             flexDirection: 'row',
-            gap:      6,
-            alignItems: 'flex-start',
+            gap:      8,
           }}
         >
           {/* Left col 1 — 4 items */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+              height: 'calc(100% - 0px)',
+              flex: 1,
+            }}
+          >
             {renderColumn(leftCol1, 0)}
           </div>
-          {/* Left col 2 — 3 items (inner, starts halfway down col 1 box 1) */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 90 }}>
+          {/* Left col 2 — 3 items */}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+              height: 'calc(100% - 0px)',
+              flex: 1,
+            }}
+          >
             {renderColumn(leftCol2, 1)}
           </div>
         </div>
@@ -92,20 +108,36 @@ export default function ExerciseGridOverlay({ activeExercises = [], containerRef
           style={{
             position: 'absolute',
             right:    8,
-            top:      72,
-            bottom:   72,
+            top:      70,
+            bottom:   70,
+            width:    280,
             display:  'flex',
             flexDirection: 'row',
-            gap:      6,
-            alignItems: 'flex-start',
+            gap:      8,
           }}
         >
-          {/* Right col 1 — 3 items (inner, starts halfway down outer col box 1) */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 90 }}>
+          {/* Right col 2 — 3 items (inner) */}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+              height: 'calc(100% - 0px)',
+              flex: 1,
+            }}
+          >
             {renderColumn(rightCol2, 1)}
           </div>
-          {/* Right col 2 — 4 items (outer, at screen edge) */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {/* Right col 1 — 4 items (outer) */}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+              height: 'calc(100% - 0px)',
+              flex: 1,
+            }}
+          >
             {renderColumn(rightCol1, 0)}
           </div>
         </div>
