@@ -7,7 +7,7 @@
 ## ✨ Features
 
 - 🎥 **Real-time pose detection** via webcam using MediaPipe
-- 🔢 **Automatic rep counting** for 32 exercises
+- 🔢 **Automatic rep counting** for all exercises
 - 📦 **Slide-in counter boxes** from both sides of the screen per exercise
 - 🎙️ **AI voice coaching** — compliments, form corrections, rest reminders
 - 💡 **Exercise recommendations** when idle for 20–30 seconds
