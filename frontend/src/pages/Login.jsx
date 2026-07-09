@@ -10,10 +10,9 @@ import api from '../utils/api'
 
 // ── Feature pills ─────────────────────────────────────────────
 const FEATURES = [
-  { icon: '🎯', label: 'Real-time counting' },
-  { icon: '🎤', label: 'Voice coaching' },
-  { icon: '📊', label: 'Progress tracking' },
-  { icon: '🤸', label: '30+ exercises' },
+  { label: 'Real-time counting' },
+  { label: 'Voice coaching' },
+  { label: 'Progress tracking' },
 ]
 
 // ── Trust badges ──────────────────────────────────────────────
@@ -272,7 +271,7 @@ export default function Login() {
                   color: '#333',
                 }}
               >
-                <span>{icon}</span>
+                {icon && <span>{icon}</span>}
                 <span>{label}</span>
               </div>
             ))}
@@ -301,12 +300,6 @@ export default function Login() {
           >
             {/* Card header */}
             <div className="space-y-1">
-              <p
-                className="text-xs font-semibold tracking-widest uppercase"
-                style={{ color: '#E8825A' }}
-              >
-                Get started free
-              </p>
               <h2
                 className="font-bold"
                 style={{
@@ -408,24 +401,6 @@ export default function Login() {
               </button>
             )}
 
-            {/* Divider */}
-            <div className="flex items-center gap-3">
-              <div className="flex-1 h-px" style={{ background: '#F0E8DC' }} />
-              <span className="text-xs font-medium" style={{ color: '#BBB' }}>or</span>
-              <div className="flex-1 h-px" style={{ background: '#F0E8DC' }} />
-            </div>
-
-            {/* Legal text */}
-            <p className="text-center text-xs" style={{ color: '#AAA' }}>
-              By signing in, you agree to our{' '}
-              <span className="underline cursor-pointer hover:text-accent transition-colors" style={{ color: '#C0A898' }}>
-                Terms of Service
-              </span>{' '}
-              and{' '}
-              <span className="underline cursor-pointer hover:text-accent transition-colors" style={{ color: '#C0A898' }}>
-                Privacy Policy
-              </span>
-            </p>
 
             {/* Trust badges */}
             <div className="flex items-center justify-center gap-6 pt-2 border-t" style={{ borderColor: '#F5ECD7' }}>
