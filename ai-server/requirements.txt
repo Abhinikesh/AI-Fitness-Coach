@@ -12,3 +12,4 @@ scikit-learn==1.4.2
 
 # Optional: uncomment if you switch to a TensorFlow/Keras model
 # tensorflow>=2.13.0
+pandas

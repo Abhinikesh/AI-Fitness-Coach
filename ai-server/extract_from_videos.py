@@ -81,22 +81,20 @@ def extract_from_video(video_path, exercise_label, output_rows):
 
 VIDEO_BASE = 'data/videos'
 EXERCISES = {
-    'pushups':           'pushups',
-    'squats':            'squats',
-    'jumping_jacks':     'jumping_jacks',
-    'pullups':           'pullups',
-    'lunges':            'lunges',
-    'burpees':           'burpees',
-    'high_knees':        'high_knees',
-    'sit_ups':           'sit_ups',
-    'crunches':          'crunches',
-    'mountain_climbers': 'mountain_climbers',
-    'bicep_curls':       'bicep_curls',
-    'shoulder_press':    'shoulder_press',
-    'russian_twists':    'russian_twists',
-    'plank':             'plank',
-    'lateral_raises':    'lateral_raises',
-    'rope_skipping':     'jump_rope',
+    'pushups':               'pushups',
+    'squats':                'squats',
+    'jumping_jacks':         'jumping_jacks',
+    'pullups':               'pullups',
+    'lunges':                'lunges',
+    'high_knees':            'high_knees',
+    'crunches':              'crunches',
+    'mountain_climbers':     'mountain_climbers',
+    'bicep_curls':           'bicep_curls',
+    'russian_twists':        'russian_twists',
+    'plank':                 'plank',
+    'rope_skipping':         'jump_rope',
+    'leg_raises':            'leg_raises',
+    'rotating_toe_touches':  'rotating_toe_touches',
 }
 
 all_rows = []
