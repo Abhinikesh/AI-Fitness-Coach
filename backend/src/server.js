@@ -81,6 +81,11 @@ app.get('/api/health', (req, res) => {
   })
 })
 
+// ── Root route for uptime monitoring ──────────────────────────
+app.get('/', (req, res) => {
+  res.status(200).send('Argus server is running')
+})
+
 // ── API routes ───────────────────────────────────────────────
 const authRoutes    = require('./routes/authRoutes')
 const sessionRoutes = require('./routes/sessionRoutes')
