@@ -100,7 +100,7 @@ export default function Dashboard() {
     loadHistoryOnly()
   }, [historyPage])
 
-  // ── Handlers ────────────────────────────────────────────────
+  // ── Handlers ───
   const handleDeleteSession = async (sessionId) => {
     if (!window.confirm('Are you sure you want to delete this workout session?')) {
       return
